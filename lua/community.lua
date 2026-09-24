@@ -1,0 +1,35 @@
+-- AstroCommunity: import any community modules here
+-- We import this file in `lazy_setup.lua` before the `plugins/` folder.
+-- This guarantees that the specs are processed before any user plugins.
+
+---@type LazySpec
+return {
+  "AstroNvim/astrocommunity",
+  { import = "astrocommunity.pack.lua" },
+
+  -- Python IDE support: treesitter, debugpy/nvim-dap-python, venv-selector,
+  -- neotest-python, basedpyright (types) and ruff (lint + format)
+  { import = "astrocommunity.pack.python.base" },
+  { import = "astrocommunity.pack.python.basedpyright" },
+  { import = "astrocommunity.pack.python.ruff" },
+
+  -- Inline variable values while debugging (Python via nvim-dap-python)
+  { import = "astrocommunity.debugging.nvim-dap-virtual-text" },
+
+  -- Magit-like git management
+  { import = "astrocommunity.git.neogit" },
+  { import = "astrocommunity.git.diffview-nvim" },
+  {
+    "AstroNvim/astrocore",
+    opts = {
+      mappings = {
+        n = {
+          ["<Leader>gv"] = { "<Cmd>DiffviewOpen<CR>", desc = "Open Diffview" },
+          ["<Leader>gV"] = { "<Cmd>DiffviewClose<CR>", desc = "Close Diffview" },
+        },
+      },
+    },
+  },
+
+  -- import/override with your plugins folder
+}
