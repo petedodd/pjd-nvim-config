@@ -90,6 +90,22 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 
 Run `:RMapsDesc` inside an R buffer for the full list.
 
+## Comments (R)
+
+Neovim's native commenting (not a plugin — `Comment.nvim` is disabled on Neovim ≥ 0.11). R has no
+block-comment syntax, so "block" below means a contiguous range of lines, not a `/* */`-style wrapper.
+Configured (`lua/plugins/r.lua`) to use Emacs/ESS-style `##` instead of Neovim's `#` default for `.R` files.
+
+| Key | Action |
+|---|---|
+| `gcc` | Toggle comment on the current line |
+| `<Leader>/` | Same as `gcc` (normal mode) |
+| `gc{motion}` | Comment lines covered by a motion, e.g. `gcap` (paragraph), `gc3j` (3 lines down) |
+| `gc` (visual) | Comment the selected lines |
+| `<Leader>/` (visual) | Same as `gc` in visual mode |
+| `gco` / `gcO` | Insert a new commented line below / above |
+| `gcA` | Insert a comment at the end of the current line |
+
 # Debugging (nvim-dap)
 
 Works for Python (`debugpy`, wired automatically) and any other configured adapter.
