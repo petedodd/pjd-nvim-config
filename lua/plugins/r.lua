@@ -7,5 +7,14 @@
 return {
   "R-nvim/R.nvim",
   lazy = false, -- R.nvim manages its own filetype-based activation
-  config = function() require("r").setup {} end,
+  config = function()
+    require("r").setup {}
+    -- Emacs/ESS-style whole-line comments ("## ") instead of Neovim's R default ("# ").
+    -- Runs after ftplugin/r.vim so it wins; re-fires on every new R buffer.
+    vim.api.nvim_create_autocmd("FileType", {
+      pattern = "r",
+      desc = "Use '##' for R line/block comments (gcc, gc, <Leader>/)",
+      callback = function() vim.bo.commentstring = "## %s" end,
+    })
+  end,
 }
