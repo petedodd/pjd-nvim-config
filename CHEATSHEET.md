@@ -65,6 +65,8 @@ Formatting and linting run automatically through `ruff` on save — no extra key
 
 Stack: **R.nvim** (console, object browser, help) + `r_language_server` (completion/diagnostics via LSP keys above).
 
+TODO: lint
+
 Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 
 | Key | Action |
