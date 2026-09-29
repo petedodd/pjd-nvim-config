@@ -65,8 +65,6 @@ Formatting and linting run automatically through `ruff` on save — no extra key
 
 Stack: **R.nvim** (console, object browser, help) + `r_language_server` (completion/diagnostics via LSP keys above).
 
-TODO: lint
-
 Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 
 | Key | Action |
@@ -91,6 +89,40 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 | `,ip` | Install missing R packages detected by the language server |
 
 Run `:RMapsDesc` inside an R buffer for the full list.
+
+## Linting (lintr)
+
+Requires the R packages `lintr` and `languageserver` (plus `styler` for formatting).
+
+**Lint on save / as you type is already on — nothing to enable.** `r_language_server` runs lintr
+on the open buffer when it is opened, as you edit (short delay) and on save. Lints show as
+diagnostics: virtual text at line end, signs in the gutter.
+
+| Key / command | Action |
+|---|---|
+| `]d` / `[d` | Next / previous diagnostic (lint) |
+| `<Leader>ld` | Show full lint message for current line |
+| `<Leader>lD` | Search all diagnostics (Telescope) |
+| `<Leader>lf` | Format with `styler` (also on save) — fixes most style lints |
+| `,Lf` / `:RLintFile` | Lint current file into the quickfix list (saves first) |
+| `,Lp` / `:RLintProject` | Lint every R file in the project into quickfix (root = dir with `.lintr`, `DESCRIPTION` or `.git`) |
+| `]q` / `[q` | Next / previous quickfix item; `:cclose` closes the list |
+| `<Leader>ud` | Toggle diagnostics display (e.g. to hide noisy lints) |
+
+`,Lf` / `,Lp` are defined in `lua/plugins/r.lua` and run `Rscript` asynchronously.
+
+**Configure lints** with a `.lintr` file in the project root (or `~/.lintr` for a global default),
+e.g. to allow longer lines and drop the object-name check:
+
+```
+linters: linters_with_defaults(
+    line_length_linter(120),
+    object_name_linter = NULL
+  )
+```
+
+Suppress a single line with a trailing `# nolint`, or a block with `# nolint start` … `# nolint end`.
+Restart the LSP (`:LspRestart`) after editing `.lintr`.
 
 ## Comments (R)
 
