@@ -64,10 +64,62 @@ return {
       lint_to_qf("lintr::lint_dir(commandArgs(TRUE)[1])", root, root, "lintr (project)")
     end, { desc = "Lint all R files in the project with lintr into quickfix" })
 
+    -- ESS-style "tidy as you go": when leaving insert mode after editing, restyle the paragraph
+    -- around the cursor with styler (via the language server's range formatting), which fixes
+    -- most spacing/indentation lints. Toggle with ,Lt. Incomplete code is left untouched.
+    vim.g.r_tidy_on_insert_leave = true
+    local function para_range(buf)
+      local row = vim.api.nvim_win_get_cursor(0)[1]
+      local last = vim.api.nvim_buf_line_count(buf)
+      local function blank(l) return vim.fn.getline(l):match "^%s*$" ~= nil end
+      if blank(row) then return nil end
+      local s, e = row, row
+      while s > 1 and not blank(s - 1) do
+        s = s - 1
+      end
+      while e < last and not blank(e + 1) do
+        e = e + 1
+      end
+      return { start = { s, 0 }, ["end"] = { e, #vim.fn.getline(e) } }
+    end
+
+    vim.api.nvim_create_autocmd("FileType", {
+      pattern = "r",
+      desc = "Restyle R paragraph on InsertLeave",
+      callback = function(args)
+        local tick
+        vim.api.nvim_create_autocmd("InsertEnter", {
+          buffer = args.buf,
+          callback = function() tick = vim.b[args.buf].changedtick end,
+        })
+        vim.api.nvim_create_autocmd("InsertLeave", {
+          buffer = args.buf,
+          callback = function()
+            if not vim.g.r_tidy_on_insert_leave or vim.b[args.buf].changedtick == tick then return end
+            local range = para_range(args.buf)
+            local clients = vim.lsp.get_clients { bufnr = args.buf, method = "textDocument/rangeFormatting" }
+            if not range or #clients == 0 then return end
+            vim.lsp.buf.format { bufnr = args.buf, range = range, timeout_ms = 1000 }
+          end,
+        })
+      end,
+    })
+
     vim.api.nvim_create_autocmd("FileType", {
       pattern = { "r", "rmd", "quarto" },
       desc = "lintr keymaps",
       callback = function(args)
+        vim.keymap.set("n", "<LocalLeader>Lt", function()
+          vim.g.r_tidy_on_insert_leave = not vim.g.r_tidy_on_insert_leave
+          vim.notify("R tidy on leaving insert: " .. (vim.g.r_tidy_on_insert_leave and "on" or "off"))
+        end, { buffer = args.buf, desc = "Toggle styler on leaving insert mode" })
+        vim.keymap.set({ "n", "x" }, "<LocalLeader>Ls", function()
+          -- in visual mode vim.lsp.buf.format uses the selection when range is nil
+          local visual = vim.fn.mode():match "[vV]" ~= nil
+          local range = not visual and para_range(args.buf) or nil
+          if not visual and not range then return vim.notify "Not in a paragraph" end
+          vim.lsp.buf.format { bufnr = args.buf, range = range, timeout_ms = 2000 }
+        end, { buffer = args.buf, desc = "styler: restyle paragraph / selection" })
         vim.keymap.set("n", "<LocalLeader>Lf", "<Cmd>RLintFile<CR>", { buffer = args.buf, desc = "lintr: lint file" })
         vim.keymap.set(
           "n",

@@ -74,7 +74,11 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 | `,l` | Send current line to R (stay on line) |
 | `,d` | Send current line to R, move down |
 | `,ss` (visual) | Send selection to R |
-| `,pp` | Send paragraph to R |
+| `,pp` | Send paragraph to R (stay put) |
+| `,pd` | Send paragraph to R, jump to start of next paragraph (press repeatedly to step through a script) |
+| `,fc` | Send the function the cursor is inside (stay put) |
+| `,fd` | Send the function the cursor is inside, jump to first line after it |
+| `,fa` | Send all top-level functions in the file |
 | `,aa` | Send whole file to R |
 | `,bb` | Send marked block to R |
 | `,cc` | Send current chunk to R (Rmd/Rnw/Quarto) |
@@ -111,17 +115,45 @@ diagnostics: virtual text at line end, signs in the gutter.
 
 `,Lf` / `,Lp` are defined in `lua/plugins/r.lua` and run `Rscript` asynchronously.
 
-**Configure lints** with a `.lintr` file in the project root (or `~/.lintr` for a global default),
-e.g. to allow longer lines and drop the object-name check:
+### Fixing lints
+
+1. **Automatic (Emacs/ESS-style):** when you leave insert mode (`Esc`) after editing, the paragraph
+   around the cursor is restyled with `styler`. This fixes spacing, indentation, quotes, `<-` vs `=`,
+   etc. — most lints. Code that doesn't parse yet (e.g. an unclosed bracket) is left alone.
+   Toggle with `,Lt`. The whole file is also restyled on save.
+2. **Manually:** `,Ls` restyles the current paragraph (or the visual selection); `<Leader>lf` the whole file.
+   `=ap` / `gg=G` re-indent only (no other changes).
+3. **Lints styler can't fix** (object names, line length, unused variables, `T`/`F`, …) must be fixed by hand.
+   Jump with `]d` / `[d`, read the full message with `<Leader>ld`. The message names the linter
+   (e.g. `object_name_linter`) — you need that name to silence it.
+
+| Key | Action |
+|---|---|
+| `Esc` (leave insert) | Auto-restyle current paragraph with styler (when on) |
+| `,Lt` | Toggle the auto-restyle above |
+| `,Ls` | Restyle paragraph / visual selection with styler |
+
+### Silencing lints
+
+| Where | How |
+|---|---|
+| One line, all linters | append `# nolint` |
+| One line, specific linters | append `# nolint: object_name_linter, line_length_linter.` (note the final `.`) |
+| A block of lines | `# nolint start` … `# nolint end` (also accepts `# nolint start: linter_name.`) |
+| Whole project | `.lintr` file in the project root (see below) |
+| Everywhere | `~/.lintr` |
+| Just hide them on screen | `<Leader>ud` (toggles diagnostics display; doesn't change anything) |
+
+Example `.lintr` — allow longer lines, drop the object-name check, exclude a file:
 
 ```
 linters: linters_with_defaults(
     line_length_linter(120),
     object_name_linter = NULL
   )
+exclusions: list("R/generated.R")
 ```
 
-Suppress a single line with a trailing `# nolint`, or a block with `# nolint start` … `# nolint end`.
 Restart the LSP (`:LspRestart`) after editing `.lintr`.
 
 ## Comments (R)
