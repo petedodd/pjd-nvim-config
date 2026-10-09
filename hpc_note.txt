@@ -1,0 +1,10 @@
+cd ~ && mkdir -p ~/.local/opt ~/.local/bin
+curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
+tar xzf nvim-linux-x86_64.tar.gz -C ~/.local/opt
+ln -sf ~/.local/opt/nvim-linux-x86_64/bin/nvim ~/.local/bin/nvim
+rm nvim-linux-x86_64.tar.gz
+
+Then make sure ~/.local/bin is on your PATH. On many systems it already is; check with echo $PATH. If it isn't, add this to ~/.bashrc:
+
+export PATH="$HOME/.local/bin:$PATH"
+
