@@ -45,6 +45,8 @@ return {
         spell = false, -- sets vim.opt.spell
         signcolumn = "yes", -- sets vim.opt.signcolumn to yes
         wrap = false, -- sets vim.opt.wrap
+        -- NOTE: this file is inactive (see first line). Line wrapping is actually
+        -- turned ON (wrap + linebreak) in lua/plugins/options.lua instead.
       },
       g = { -- vim.g.<key>
         -- configure global vim variables (vim.g)

@@ -29,6 +29,126 @@ colorlinks: true
 | `<Leader>th` / `<Leader>tv` | Horizontal / vertical terminal |
 | `<Leader>pm` | Open Mason installer UI |
 
+# Core editing (plain Vim)
+
+Most commands take a count (`3w`, `5j`, `2dd`) and combine as *operator + motion*: `d` (delete), `c` (change),
+`y` (yank/copy), `>`/`<` (indent), `gu`/`gU`/`g~` (case) followed by any motion or text object below.
+`.` repeats the last change.
+
+## Moving around
+
+| Key | Action |
+|---|---|
+| `h` `j` `k` `l` | Left / down / up / right (`j`/`k` move by screen line on wrapped text) |
+| `w` / `b` / `e` | Next word start / previous word start / word end |
+| `W` / `B` / `E` | Same, but WORDs (only whitespace separates, e.g. `foo.bar(x)` is one) |
+| `0` / `^` / `$` | Start of line / first non-blank / end of line |
+| `f{c}` / `F{c}` | Jump to next / previous character `{c}` on the line; `;` / `,` repeat |
+| `t{c}` / `T{c}` | Jump to just before / after `{c}` |
+| `}` / `{` | Next / previous paragraph (blank-line separated) |
+| `)` / `(` | Next / previous sentence |
+| `%` | Jump to matching bracket |
+| `gg` / `G` / `42G` | First line / last line / line 42 |
+| `<C-d>` / `<C-u>` | Half page down / up |
+| `zz` / `zt` / `zb` | Scroll so cursor line is centre / top / bottom |
+| `<C-o>` / `<C-i>` | Jump back / forward (through jump history) |
+| `` `. `` | Jump to last edit |
+| `ma` / `` `a `` | Set mark `a` / jump to it |
+
+## Text objects (use after an operator or in visual mode)
+
+`i` = inner, `a` = around (includes surrounding space/delimiters).
+
+| Object | Meaning |
+|---|---|
+| `iw` / `aw` | Word |
+| `is` / `as` | Sentence |
+| `ip` / `ap` | Paragraph |
+| `i(` `i[` `i{` / `a(` … | Inside / around brackets (`ib` = `i(`, `iB` = `i{`) |
+| `i"` `i'` / `a"` … | Inside / around quotes |
+| `it` / `at` | Inside / around an HTML/XML tag |
+
+E.g. `ciw` change word, `dap` delete paragraph, `yi(` copy what's inside brackets, `vip` select paragraph.
+
+## Selecting (visual mode)
+
+| Key | Action |
+|---|---|
+| `v` | Character-wise selection |
+| `V` | Line-wise selection |
+| `<C-v>` | Block (column) selection; `I`/`A` then text + `Esc` inserts on every line |
+| `o` | Jump to other end of selection |
+| `gv` | Reselect last selection |
+| `>` / `<` | Indent / dedent selection (`.` repeats) |
+| `<Tab>` / `<S-Tab>` | Indent / dedent selection and keep it selected (AstroNvim) |
+
+## Editing
+
+| Key | Action |
+|---|---|
+| `i` / `a` | Insert before / after cursor |
+| `I` / `A` | Insert at start / end of line |
+| `o` / `O` | Open new line below / above |
+| `x` | Delete character |
+| `dd` / `D` | Delete line / to end of line |
+| `cc` / `C` | Change line / to end of line |
+| `dw`, `d$`, `dip` | Delete word / to end of line / paragraph |
+| `yy` / `Y` | Copy line / to end of line |
+| `p` / `P` | Paste after / before cursor |
+| `"+y` / `"+p` | Copy to / paste from system clipboard |
+| `r{c}` | Replace one character with `{c}` |
+| `R` | Overwrite mode |
+| `J` | Join line below onto this one |
+| `u` / `<C-r>` | Undo / redo |
+| `.` | Repeat last change |
+| `<C-a>` / `<C-x>` | Increment / decrement number under cursor |
+| `gq{motion}` | Re-wrap text to `textwidth` (e.g. `gqap` reflows a paragraph) |
+| `=ap` / `gg=G` | Re-indent paragraph / whole file |
+
+## Capitalisation
+
+| Key | Action |
+|---|---|
+| `~` | Toggle case of character under cursor (or selection) |
+| `gUiw` / `guiw` | Word to UPPER / lower case |
+| `g~iw` | Toggle case of word |
+| `gUU` / `guu` | Whole line to UPPER / lower case |
+| `U` / `u` (visual) | Selection to UPPER / lower case |
+
+## Searching & replacing
+
+| Key / command | Action |
+|---|---|
+| `/text` / `?text` | Search forward / backward (`Enter` to go) |
+| `n` / `N` | Next / previous match |
+| `*` / `#` | Search forward / backward for word under cursor |
+| `:noh` | Clear search highlighting |
+| `:s/old/new/g` | Replace on current line |
+| `:%s/old/new/g` | Replace in whole file (add `c` to confirm each: `/gc`) |
+| `:'<,'>s/old/new/g` | Replace in visual selection (press `:` while selecting) |
+| `<Leader>fw` | Grep across the project (Telescope/picker) |
+| `<Leader>fc` | Grep project for word under cursor |
+
+Search is case-insensitive unless you type a capital (`ignorecase` + `smartcase`). `\c` anywhere forces case-insensitive.
+
+## Windows (splits)
+
+| Key | Action |
+|---|---|
+| `<Bar>` (i.e. `Shift-\`) / `\` | Vertical / horizontal split (AstroNvim) |
+| `:vsp file` / `:sp file` | Open file in vertical / horizontal split |
+| `<C-h/j/k/l>` | Move to split left/down/up/right |
+| `<C-Up/Down/Left/Right>` | Resize split |
+| `<C-w>=` | Make all splits equal size |
+| `<C-w>o` | Close all other splits |
+| `<C-w>x` | Swap with next split |
+| `<Leader>q` / `<C-w>q` | Close (quit) current window |
+
+## Line wrapping
+
+Wrap is **on** by default (`lua/plugins/options.lua`), breaking at word boundaries. Toggle with `<Leader>uw`
+(or `:set wrap!`). `gj`/`gk` always move by screen line, `g0`/`g$` to start/end of screen line.
+
 # LSP (Python, R, Lua, ...)
 
 Active for any file with a language server attached (Python: `basedpyright` + `ruff`; R: `r_language_server`).
