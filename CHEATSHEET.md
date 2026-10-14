@@ -131,6 +131,23 @@ E.g. `ciw` change word, `dap` delete paragraph, `yi(` copy what's inside bracket
 
 Search is case-insensitive unless you type a capital (`ignorecase` + `smartcase`). `\c` anywhere forces case-insensitive.
 
+## Buffers (open files)
+
+| Key | Action |
+|---|---|
+| `]b` / `[b` | Next / previous buffer in the tabline (count works, e.g. `3]b`) |
+| `<Leader>bb` | Pick a buffer by letter from the tabline |
+| `<Leader>fb` | Fuzzy-find open buffers |
+| `<Leader>bp` / `<C-^>` | Jump back to the previously used buffer |
+| `>b` / `<b` | Move current buffer tab right / left |
+| `<Leader>b<Bar>` / `<Leader>b\` | Open a tabline buffer in vertical / horizontal split |
+| `<Leader>c` / `<Leader>C` | Close / force-close current buffer |
+| `<Leader>bd` | Close a buffer picked from the tabline |
+| `<Leader>bc` / `<Leader>bC` | Close all buffers except current / all buffers |
+| `<Leader>bl` / `<Leader>br` | Close all buffers to the left / right |
+| `<Leader>bse` / `bsr` / `bsp` / `bsi` / `bsm` | Sort tabs by extension / relative path / full path / number / modified |
+| `:ls` / `:b name` | List buffers / switch to buffer by (partial) name |
+
 ## Windows (splits)
 
 | Key | Action |
@@ -347,6 +364,20 @@ Inside a Neogit buffer itself: `s`/`u` stage/unstage under cursor, `c` open comm
 | Key | Action |
 |---|---|
 | — | Tables auto-align as you type/edit (`vim-table-mode`, always on for `.md`) |
+| `<Leader>tr` / `:TableModeRealign` | Re-align the table under the cursor now |
+| `<Leader>tt` / `:Tableize` | Turn CSV lines (or visual selection) into a table |
+| `<Leader>T` / `:Tableize/;` | Tableize with a different delimiter (prompted / given) |
+| `[<Bar>` / `]<Bar>` | Move to cell left / right |
+| `{<Bar>` / `}<Bar>` | Move to cell up / down |
+| `i<Bar>` / `a<Bar>` | Cell text object, e.g. `ci<Bar>` change cell, `da<Bar>` delete cell |
+| `<Leader>tdd` / `<Leader>tdc` | Delete row / column |
+| `<Leader>tic` / `<Leader>tiC` | Insert column after / before |
+| `<Leader>ts` | Sort table rows by current column |
+| `<Leader>tfa` / `<Leader>tfe` | Add formula (e.g. `Sum(1:3)`) / evaluate formulas |
+| `<Leader>t?` | Show the current cell's formula reference |
+
+In Markdown buffers these `<Leader>t...` keys override AstroNvim's terminal keys of the same name
+(e.g. `<Leader>tt`); use `:` commands or open terminals from another buffer if needed.
 
 # Other languages
 
