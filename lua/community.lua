@@ -16,6 +16,9 @@ return {
   -- Inline variable values while debugging (Python via nvim-dap-python)
   { import = "astrocommunity.debugging.nvim-dap-virtual-text" },
 
+  -- GitHub Copilot: inline ghost-text suggestions (copilot.lua), keys wired into blink.cmp
+  { import = "astrocommunity.completion.copilot-lua-cmp" },
+
   -- Magit-like git management
   { import = "astrocommunity.git.neogit" },
   { import = "astrocommunity.git.diffview-nvim" },

@@ -187,6 +187,31 @@ Active for any file with a language server attached (Python: `basedpyright` + `r
 | `<Leader>lS` | Toggle symbols outline sidebar |
 | `<Leader>uf` | Toggle format-on-save (buffer) |
 
+# Copilot (AI completion)
+
+`copilot.lua` via the AstroCommunity `copilot-lua-cmp` pack (`lua/community.lua`). Suggestions appear
+as grey ghost text after the cursor as you type in insert mode; the keys below act on it while it is visible,
+otherwise they fall back to their normal blink.cmp behaviour.
+
+**First-time setup:** run `:Copilot auth`, open the URL it gives, paste the code and sign in with a GitHub
+account that has Copilot access. Check with `:Copilot status`. No Node.js needed (uses a bundled binary).
+
+| Key (insert mode) | Action |
+|---|---|
+| `<Tab>` | Accept the whole suggestion (if none: next completion item / snippet jump) |
+| `<C-l>` / `<C-Right>` | Accept the next word only |
+| `<C-j>` / `<C-Down>` | Accept the next line only |
+| `<C-x>` / `<C-z>` | Cycle to next / previous suggestion |
+| `<C-e>` | Dismiss the suggestion |
+
+| Command | Action |
+|---|---|
+| `:Copilot auth` / `:Copilot auth signout` | Sign in / sign out |
+| `:Copilot status` | Show sign-in / attachment status |
+| `:Copilot disable` / `:Copilot enable` | Turn Copilot off / on globally (this session) |
+| `:Copilot suggestion toggle_auto_trigger` | Stop / start automatic suggestions in this buffer |
+| `:Copilot panel` | Open a split listing several alternative completions (`<CR>` accepts one) |
+
 # Python
 
 Stack: `basedpyright` (types), `ruff` (lint + format + import sort), `debugpy` (debugging), `venv-selector.nvim`, `neotest-python`.
