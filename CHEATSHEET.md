@@ -105,6 +105,33 @@ E.g. `ciw` change word, `dap` delete paragraph, `yi(` copy what's inside bracket
 | `gq{motion}` | Re-wrap text to `textwidth` (e.g. `gqap` reflows a paragraph) |
 | `=ap` / `gg=G` | Re-indent paragraph / whole file |
 
+## Undo tree (visual undo history)
+
+Vim's undo history is a *tree*, not a line: if you undo and then make a new change, the old "redo" branch
+is kept, not thrown away. `jiaoshijie/undotree` (`lua/plugins/undotree.lua`) draws that tree so you can get
+back to any earlier state, including ones `u`/`<C-r>` can no longer reach. History survives closing the file
+(`undofile` is on).
+
+| Key | Action |
+|---|---|
+| `<Leader>U` | Toggle the undo tree panel (left side, with a floating diff preview) |
+| `g-` / `g+` | Step to the previous / next state in time, across branches (plain Vim, no panel needed) |
+| `:earlier 10m` / `:later 10m` | Go back / forward 10 minutes (also `s`, `h`, `f` = file writes) |
+
+Inside the undo tree panel:
+
+| Key | Action |
+|---|---|
+| `j` / `k` | Move to next / previous state (preview shows its diff against the current text) |
+| `J` / `K` | Move to next / previous state **and** apply it to the file |
+| `gj` | Jump to the parent of the state under the cursor |
+| `Enter` | Restore the file to the state under the cursor |
+| `p` | Switch focus between tree and diff preview (e.g. to copy text from an old state) |
+| `S` | Re-read the undo history (if the tree looks stale) |
+| `q` | Close the panel |
+| `:UndotreeClearHistory` | Wipe the buffer's undo history (`:w` to make it permanent) |
+| `:UndotreeRename new.txt` | Rename the file, keeping its undo history |
+
 ## Capitalisation
 
 | Key | Action |
