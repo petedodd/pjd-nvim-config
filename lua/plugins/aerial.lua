@@ -8,6 +8,7 @@ return {
       r = { "lsp" },
       rmd = { "lsp" },
       markdown = { "markdown" },
+      tex = { "lsp" }, -- no tex LSP configured, so effectively off; use VimTeX's ToC (,lt) instead
     },
   },
 }

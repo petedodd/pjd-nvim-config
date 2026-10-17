@@ -4,12 +4,18 @@
 return {
   "nvim-treesitter/nvim-treesitter",
   opts = function(_, opts)
+    -- nvim-treesitter (master, frozen) calls `tree-sitter generate --no-bindings`, a flag removed in
+    -- tree-sitter CLI 0.25+. Parsers that must be generated from grammar.js (e.g. latex) then fail.
+    require("nvim-treesitter.install").ts_generate_args =
+      { "generate", "--abi", tostring(vim.treesitter.language_version) }
     -- Only insert new parsers, do not replace the ones added by community packs
     opts.ensure_installed = require("astrocore").list_insert_unique(opts.ensure_installed, {
       "lua",
       "vim",
       "r",
       "rnoweb", -- Sweave (.Rnw)
+      "latex", -- not used for highlighting (VimTeX does that), but needed by nabla.nvim math preview
+      "bibtex",
       -- add more arguments for adding more treesitter parsers
     })
   end,

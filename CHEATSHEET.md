@@ -1,6 +1,6 @@
 ---
 title: "Neovim / AstroNvim Cheat Sheet"
-subtitle: "Custom keys for R, Python, Git (Neogit) and Markdown"
+subtitle: "Custom keys for R, Python, LaTeX, Git (Neogit) and Markdown"
 author: "pjd"
 date: \today
 geometry: margin=2.2cm
@@ -10,7 +10,7 @@ monofont: "DejaVu Sans Mono"
 colorlinks: true
 ---
 
-**Leader** is `Space`. **Local leader** is `,` (used by R.nvim). Notation: `<Leader>ff` means press `Space`, release, then `f`, then `f`.
+**Leader** is `Space`. **Local leader** is `,` (used by R.nvim and VimTeX). Notation: `<Leader>ff` means press `Space`, release, then `f`, then `f`.
 
 # Essentials
 
@@ -403,6 +403,123 @@ Inside a Neogit buffer itself: `s`/`u` stage/unstage under cursor, `c` open comm
 
 In Markdown buffers these `<Leader>t...` keys override AstroNvim's terminal keys of the same name
 (e.g. `<Leader>tt`); use `:` commands or open terminals from another buffer if needed.
+
+# LaTeX (VimTeX)
+
+Stack: **VimTeX** (compile with `latexmk`, view, motions, completion), LuaSnip snippets (`luasnippets/tex.lua`),
+`nabla.nvim` math preview. Config in `lua/plugins/latex.lua`. Keys below apply in `.tex` files.
+
+## Compile, view, navigate
+
+| Key | Action |
+|---|---|
+| `,ll` | Start / stop continuous compilation (recompiles on every save) |
+| `,lv` | View PDF and jump to the cursor position (forward search) |
+| `,lk` / `,lK` | Stop compiling / stop all |
+| `,le` | Show errors (quickfix list; warnings alone don't open it) |
+| `,lo` | Show compiler output |
+| `,lt` / `,lT` | Open / toggle table of contents (also serves as the outline) |
+| `,lc` / `,lC` | Clean auxiliary files / also delete the PDF |
+| `,ls` | Toggle which file is the main document (multi-file projects) |
+| `,la` | Context menu for the thing under the cursor (e.g. a `\cite` or `\ref`) |
+| `,li` / `,lg` | VimTeX info / compiler status |
+| `,p` | Preview the equation under the cursor (ASCII-art popup) |
+| `,P` | Toggle previews of every equation in the buffer |
+
+**PDF viewer:** Skim on macOS, Zathura on Linux if installed, otherwise Okular. Forward search (`,lv`) works
+as is. For inverse search (click in the PDF → jump to the source line), set up the viewer once:
+
+- **Okular:** Settings → Editor → Custom Text Editor: `nvim --headless -c "VimtexInverseSearch %l '%f'"`,
+  then `Shift`-click in the PDF.
+- **Skim:** Preferences → Sync → Preset *Custom*, Command `nvim`,
+  Arguments `--headless -c "VimtexInverseSearch %line '%file'"`, then `Cmd-Shift`-click in the PDF.
+- **Zathura:** works automatically; `Ctrl`-click in the PDF.
+
+## Motions & text objects
+
+| Key | Action |
+|---|---|
+| `]]` / `[[` | Next / previous section |
+| `]m` / `[m` | Next / previous `\begin` (`]M` / `[M` for `\end`) |
+| `]n` / `[n` | Next / previous math zone |
+| `]/` / `[/` | Next / previous comment |
+| `%` | Jump between matching `\begin`/`\end`, `\left`/`\right`, braces |
+| `ie` / `ae` | Inside / around environment (e.g. `cie` changes an environment's contents) |
+| `i$` / `a$` | Inside / around math zone |
+| `ic` / `ac` | Inside / around command (`\cmd{...}`) |
+| `id` / `ad` | Inside / around delimiter (`()`, `\left[ \right]`, ...) |
+| `im` / `am` | Inside / around `\item` |
+| `iP` / `aP` | Inside / around section, paragraph, ... |
+
+## Change, delete, toggle surroundings
+
+| Key | Action |
+|---|---|
+| `cse` / `dse` | Change / delete surrounding environment (keeps the contents) |
+| `csc` / `dsc` | Change / delete surrounding command, e.g. `\textbf{x}` → `x` |
+| `cs$` / `ds$` | Change / delete surrounding math zone |
+| `csd` / `dsd` | Change / delete surrounding delimiter |
+| `tse` / `tsc` | Toggle star on environment (`equation` ↔ `equation*`) / command |
+| `ts$` | Cycle inline → display → numbered equation |
+| `tsd` / `tsD` | Cycle `()` → `\left(\right)` → ... (forward / backward) |
+| `tsf` | Toggle `a/b` ↔ `\frac{a}{b}` |
+| `tsb` | Toggle a `\\` line break at the end of the line |
+
+## Line breaking (AUCTeX auto-fill)
+
+Like AUCTeX's `auto-fill-mode` in Spacemacs: typing past **column 80** breaks the line at the last space,
+with comments continued with `%`. Existing long lines are only reflowed on request.
+
+| Key | Action |
+|---|---|
+| `M-q` | Refill the current paragraph (normal and insert mode; like AUCTeX `M-q`) |
+| `M-q` (visual) | Refill the selection |
+| `gqip` / `gwip` | Refill paragraph (moving / keeping the cursor) |
+| `:setlocal tw=0` | Turn auto-fill off in this buffer (`tw=80` turns it back on) |
+
+Refilling uses VimTeX's formatter, which keeps `\item`, `\begin`/`\end`, `\\` and comments on their own lines.
+On macOS the terminal must send Option as Meta for `M-q` (iTerm2: Profiles → Keys → Left Option = Esc+;
+Terminal.app: Profiles → Keyboard → "Use Option as Meta key").
+
+## Completion & snippets
+
+Completion lists citation keys (from your `.bib`), `\ref` labels, commands, environments and file names.
+
+**Regular snippets** (type the trigger, choose it from the completion menu): `beg` (any environment),
+`eq`, `eq*`, `ali`, `ali*`, `item`, `enum`, `fig`, `tab`, `sec`, `ssec`, `bf`, `it`, `em`, `tt`, `href`.
+`beg` … `tab` only appear at the start of a line. Inside a snippet, `<Tab>` / `<S-Tab>` jump to the
+next / previous field.
+
+**Wrapping a selection:** select text, press `<C-s>` (the selection disappears), then type a snippet
+trigger such as `bf`, `em`, `mk` or `lr(`; the text is inserted inside it.
+
+**Autosnippets** expand as soon as you type the trigger. All except `mk`/`dm` only fire **inside math**,
+and never right after a `\` (so typing `\sqrt` or `\hat` by hand still works).
+
+| Trigger | Result | Trigger | Result |
+|---|---|---|---|
+| `mk` (text) | `$…$` | `dm` (text) | `\[ … \]` |
+| `ff` | `\frac{}{}` | `sq` | `\sqrt{}` |
+| `td` / `__` | `^{}` / `_{}` | `sr` / `cb` / `invs` | `^2` / `^3` / `^{-1}` |
+| `x1` | `x_1` | `x_12` | `x_{12}` |
+| `lr(` `lr[` `lr{` `lr|` | `\left( … \right)` etc. | `pmat` / `bmat` | `pmatrix` / `bmatrix` |
+| `sum` / `prod` | `\sum_{i=1}^{n}` / `\prod…` | `lim` | `\lim_{n \to \infty}` |
+| `dint` | `\int_{}^{} \, dx` | `hat` `bar` `vec` `tld` | `\hat{}` `\overline{}` `\vec{}` `\tilde{}` |
+| `bb` `cal` `rm` `txt` | `\mathbb{}` `\mathcal{}` `\mathrm{}` `\text{}` | `RR` `NN` `ZZ` `QQ` `CC` | `\mathbb{R}` … |
+| `EE` / `PP` | `\mathbb{E}` / `\mathbb{P}` | `ooo` | `\infty` |
+| `...` / `c..` | `\ldots` / `\cdots` | `**` / `xx` | `\cdot` / `\times` |
+| `=>` / `=<` / `iff` | `\implies` / `\impliedby` / `\iff` | `!=` `<=` `>=` `~~` | `\neq` `\leq` `\geq` `\approx` |
+| `->` / `!>` | `\to` / `\mapsto` | `inn` / `notin` / `sub=` | `\in` / `\notin` / `\subseteq` |
+| `cup` / `cap` | `\cup` / `\cap` | `EX` / `AA` | `\exists` / `\forall` |
+| `pa` / `nabl` | `\partial` / `\nabla` | `pm` / `sim` | `\pm` / `\sim` |
+
+**Greek** (math only): `;` + letter, e.g. `;a` `\alpha`, `;b` `\beta`, `;g` `\gamma`, `;d` `\delta`, `;e` `\epsilon`,
+`;ve` `\varepsilon`, `;q` `\theta`, `;l` `\lambda`, `;m` `\mu`, `;p` `\pi`, `;r` `\rho`, `;s` `\sigma`, `;t` `\tau`,
+`;f` `\phi`, `;vf` `\varphi`, `;c` `\chi`, `;y` `\psi`, `;w` `\omega`. A capital gives the capital letter where LaTeX
+has one (`;G` `\Gamma`, `;D` `\Delta`, `;Q` `\Theta`, `;L` `\Lambda`, `;S` `\Sigma`, `;F` `\Phi`, `;W` `\Omega`, ...).
+
+To undo an unwanted expansion, press `Esc u`.
+Add your own snippets to `luasnippets/tex.lua`.
 
 # Other languages
 
