@@ -548,6 +548,32 @@ has one (`;G` `\Gamma`, `;D` `\Delta`, `;Q` `\Theta`, `;L` `\Lambda`, `;S` `\Sig
 To undo an unwanted expansion, press `Esc u`.
 Add your own snippets to `luasnippets/tex.lua`.
 
+# Org mode (nvim-orgmode)
+
+Emacs Org mode for `.org` files (`lua/plugins/orgmode.lua`). Agenda files are everything under `~/org/`;
+captures go to `~/org/refile.org`. `:Org help` lists every mapping (they mirror Emacs, under `<Leader>o`).
+
+| Key | Action |
+|---|---|
+| `<Leader>oa` | Open the agenda (anywhere) |
+| `<Leader>oc` | Capture a note/TODO (anywhere); `<C-c>` save, `<Leader>ok` abort, `<Leader>or` refile |
+| `<Tab>` / `<S-Tab>` | Fold/unfold heading / cycle the whole file |
+| `<Leader><CR>` | New heading (or list item) below, at the same level |
+| `<<` / `>>` | Promote / demote heading (`<s` / `>s` for the whole subtree) |
+| `cit` / `ciT` | Cycle TODO keyword forward / backward |
+| `<Leader>o,` | Set priority |
+| `<Leader>ot` | Set tags |
+| `<C-Space>` | Toggle checkbox |
+| `<Leader>ois` / `<Leader>oid` | Add SCHEDULED / DEADLINE date |
+| `<Leader>oi.` | Insert timestamp; `<C-a>` / `<C-x>` on a date bumps it |
+| `<Leader>oo` | Open link / date at cursor |
+| `<Leader>oxi` / `<Leader>oxo` | Clock in / out |
+| `<Leader>o'` | Edit source block in its own buffer |
+| `<Leader>oe` | Export (needs Emacs or Pandoc) |
+| `<Leader>o$` | Archive subtree |
+
+In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Enter` go to item, `q` quit.
+
 # Other languages
 
 | Filetype | Support |
