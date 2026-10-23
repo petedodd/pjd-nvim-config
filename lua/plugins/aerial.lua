@@ -5,6 +5,7 @@ return {
   opts = {
     backends = {
       python = { "lsp" },
+      julia = { "lsp" },
       r = { "lsp" },
       rmd = { "lsp" },
       markdown = { "markdown" },

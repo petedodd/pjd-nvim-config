@@ -12,6 +12,11 @@ return {
   { import = "astrocommunity.pack.python.base" },
   { import = "astrocommunity.pack.python.basedpyright" },
   { import = "astrocommunity.pack.python.ruff" },
+  -- Test runner UI (<Leader>T…); pack.python.base adds the neotest-python (pytest) adapter
+  { import = "astrocommunity.test.neotest" },
+
+  -- Julia: julials (LanguageServer.jl via Mason), treesitter, LaTeX-symbol completion (\alpha<Tab> → α)
+  { import = "astrocommunity.pack.julia" },
 
   -- Inline variable values while debugging (Python via nvim-dap-python)
   { import = "astrocommunity.debugging.nvim-dap-virtual-text" },

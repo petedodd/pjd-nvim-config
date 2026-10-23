@@ -8,9 +8,15 @@ fontsize: 10pt
 mainfont: "DejaVu Sans"
 monofont: "DejaVu Sans Mono"
 colorlinks: true
+header-includes: |
+  \usepackage{iftex}
+  \ifPDFTeX\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}\fi
 ---
 
-**Leader** is `Space`. **Local leader** is `,` (used by R.nvim and VimTeX). Notation: `<Leader>ff` means press `Space`, release, then `f`, then `f`.
+**Leader** is `Space`. **Local leader** is `,` (used by R.nvim, the Python/Julia REPL and VimTeX). Notation: `<Leader>ff` means press `Space`, release, then `f`, then `f`.
+
+See also [AstroNvim shortcut list](https://docs.astronvim.com/mappings/) 
+
 
 # Essentials
 
@@ -241,14 +247,67 @@ account that has Copilot access. Check with `:Copilot status`. No Node.js needed
 
 # Python
 
-Stack: `basedpyright` (types), `ruff` (lint + format + import sort), `debugpy` (debugging), `venv-selector.nvim`, `neotest-python`.
+Stack: `basedpyright` (types, completion), `ruff` (lint + format + import sort, on save), `debugpy` +
+`nvim-dap-python` (debugging), `venv-selector.nvim`, **iron.nvim** (REPL), `neotest` + `neotest-python` (pytest).
+
+**Setup per project:** create a venv with `ipython` and `pytest` in it (`python3 -m venv .venv && .venv/bin/pip install ipython pytest`),
+then `<Leader>lv` to select it — the LSP, debugger, test runner and REPL all pick it up. Without IPython on `PATH` the REPL
+falls back to plain `python3` (works, but no `%whos`, magics or nice tracebacks); `pipx install ipython` gives a global one.
 
 | Key | Action |
 |---|---|
-| `<Leader>lv` | Select virtualenv (requires `fd`) |
-| `<Leader>tp` | Open a Python REPL terminal |
+| `<Leader>lv` | Select virtualenv (`.venv`, conda, poetry, …) |
+| `<Leader>lf` | Format with ruff (also on save) |
+| `<Leader>la` | Code action (ruff fixes, organise imports, add type-ignore …) |
 
-Formatting and linting run automatically through `ruff` on save — no extra keys needed.
+## Sending code to a console — same keys in R, Python and Julia
+
+R uses R.nvim; Python/Julia use iron.nvim with the keys mapped to match (`lua/plugins/repl.lua`).
+The console opens in a vertical split on the right. A **chunk/cell** is an Rmd/Quarto/Rnw chunk in R,
+and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytext convention; Julia also accepts `##`).
+
+| Key | Action | R | Py / Jl |
+|---|---|:-:|:-:|
+| `,rf` | Start console (cursor stays in script) | yes | yes |
+| `,rq` | Quit console | yes | yes |
+| `,rr` | Clear console | yes | yes |
+| `,l` | Send current line (stay) | yes | yes |
+| `,d` | Send current line, move down | yes | yes |
+| `,ss` / `,sd` (visual) | Send selection / and move down | yes | yes |
+| `,pp` / `,pd` | Send paragraph / and jump to next | yes | yes |
+| `,fc` / `,fd` | Send enclosing function (Py: top-level `def`/`class`) / and move past it | yes | yes |
+| `,aa` | Send whole file | yes | yes |
+| `,cc` / `,cd` | Send current chunk/cell / and move to next | yes | yes |
+| `,m{motion}` | Send text covered by a motion, e.g. `,mip`, `,m3j` | yes | yes |
+| `,rh` | Help on word under cursor (`help(x)` / `@doc x`) | yes | yes |
+| `,rp` | Print word under cursor | yes | yes |
+| `,rn` | Names: `names(x)` / `dir(x)` / `propertynames(x)` | yes | yes |
+| `,rt` | Structure/type: `str(x)` / `type(x)` / `typeof(x)` | yes | yes |
+| `,rs` | Summary: `summary(x)` / `x.describe()` (pandas) / `summary(x)` | yes | yes |
+| `,rl` | List workspace objects: `ls()` / `%whos` (IPython) / `varinfo()` | yes | yes |
+| `,ri` | Interrupt (Ctrl-C) the running command | | yes |
+| `,rR` | Restart console | | yes |
+| `,rw` | Jump into the console window (`<C-\><C-n>` then `<C-w>p` to come back) | | yes |
+
+R-only extras (object browser `,ro`, `,rv` View, `,rg` plot, …) are listed under **R** below.
+While a debug session is running, iron sends to the DAP REPL instead of the console.
+
+## Testing (neotest, pytest)
+
+| Key | Action |
+|---|---|
+| `<Leader>Tt` | Run nearest test |
+| `<Leader>Td` | Debug nearest test (breakpoints work) |
+| `<Leader>Tf` / `<Leader>Tp` | Run all tests in file / project |
+| `<Leader>T<CR>` | Toggle test summary sidebar |
+| `<Leader>To` / `<Leader>TO` | Test output (hover) / output panel |
+| `]T` / `[T` | Next / previous test |
+| `<Leader>TWt` / `<Leader>TWf` | Toggle watch mode (re-run on save) for test / file |
+
+## Debugging Python
+
+`<Leader>dc` on a `.py` file offers launch configs (current file, with arguments, attach, …) using the
+selected venv's interpreter; see **Debugging** below for stepping keys. Variable values are shown inline.
 
 # R
 
@@ -347,7 +406,7 @@ Restart the LSP (`:LspRestart`) after editing `.lintr`.
 
 ## Comments (R)
 
-Neovim's native commenting (not a plugin — `Comment.nvim` is disabled on Neovim ≥ 0.11). R has no
+Neovim's native commenting (not a plugin — `Comment.nvim` is disabled on Neovim 0.11+). R has no
 block-comment syntax, so "block" below means a contiguous range of lines, not a `/* */`-style wrapper.
 Configured (`lua/plugins/r.lua`) to use Emacs/ESS-style `##` instead of Neovim's `#` default for `.R` files.
 
@@ -579,3 +638,4 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 | Filetype | Support |
 |---|---|
 | `.stan` | Syntax highlighting via `stan-vim` |
+| `.jl` | `julials` LSP (`lua/plugins/julia.lua`) + REPL keys above + `\alpha<Tab>` inserts the Greek letter (LaTeX-symbol completion). First start indexes for a minute or two. Update the server with `julia --project=~/.julia/environments/nvim-lspconfig -e 'using Pkg; Pkg.update()'` |
