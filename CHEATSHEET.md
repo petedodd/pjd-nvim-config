@@ -330,6 +330,7 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 | `,aa` | Send whole file to R |
 | `,bb` | Send marked block to R |
 | `,cc` | Send current chunk to R (Rmd/Rnw/Quarto) |
+| `_` (insert) | Insert ` <- ` (ESS-style); press `_` twice for a literal `_`. Plain `_` inside strings, comments and Rmd/Quarto prose. `Alt--` also inserts ` <- ` |
 | `,ro` | Toggle Object Browser |
 | `,rh` | Help for object/function under cursor |
 | `,rp` / `,rn` / `,rt` | print() / names() / str() of object under cursor |

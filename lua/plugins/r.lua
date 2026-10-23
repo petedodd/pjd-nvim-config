@@ -17,6 +17,39 @@ return {
       callback = function() vim.bo.commentstring = "## %s" end,
     })
 
+    -- ESS-style smart underscore: `_` inserts ` <- ` in R code; pressing it again turns that back
+    -- into a literal `_` (so `my__var` gives `my_var`). Inside strings and comments, and in the
+    -- prose of Rmd/Quarto files, `_` is just `_`. R.nvim's own <M--> assign map is left as is.
+    local function in_string_or_comment()
+      local ok, parser = pcall(vim.treesitter.get_parser)
+      if not ok or not parser then return false end
+      parser:parse(true) -- the tree may be stale while typing
+      local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+      local node = vim.treesitter.get_node { pos = { row - 1, math.max(col - 1, 0) }, ignore_injections = false }
+      while node do
+        local t = node:type()
+        if t == "comment" or t:match "string" then return true end
+        node = node:parent()
+      end
+      return false
+    end
+
+    local function smart_underscore()
+      local col = vim.api.nvim_win_get_cursor(0)[2]
+      local before = vim.api.nvim_get_current_line():sub(1, col)
+      if before:sub(-4) == " <- " then return "<BS><BS><BS><BS>_" end
+      if require("r.utils").get_lang() ~= "r" or in_string_or_comment() then return "_" end
+      return " <- "
+    end
+
+    vim.api.nvim_create_autocmd("FileType", {
+      pattern = { "r", "rmd", "quarto" },
+      desc = "Smart `_` inserts R assignment `<-`",
+      callback = function(args)
+        vim.keymap.set("i", "_", smart_underscore, { buffer = args.buf, expr = true, desc = "Insert ` <- ` (twice: `_`)" })
+      end,
+    })
+
     -- lintr: the R language server already lints the open buffer live (as you type and on save).
     -- These commands run lintr outside the LSP and load every lint into the quickfix list,
     -- which is handy for a whole-file overview or for linting every R file in a project.
