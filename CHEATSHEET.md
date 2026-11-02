@@ -17,15 +17,6 @@ header-includes: |
 
 See also [AstroNvim shortcut list](https://docs.astronvim.com/mappings/) 
 
-TODO:
-- character (eg move, delete)
-- apply sentence case
-- cntrl fudb for movement
-- AstroNvim highlights like <leader> e, bc, cntrl + left for resizing
-- goto line n
-- more explanation of i vs a
-
-
 # Essentials
 
 | Key | Action |
@@ -41,7 +32,36 @@ TODO:
 | `<C-h/j/k/l>` | Move to split left/down/up/right |
 | `<Leader>tf` | Floating terminal |
 | `<Leader>th` / `<Leader>tv` | Horizontal / vertical terminal |
+| `<F7>` (inside terminal) | Hide the terminal; it keeps running and `<Leader>tf` / `<F7>` brings it back |
+| `exit` or `<C-d>` (at shell prompt) | Kill the terminal for good (or `<C-\><C-n>` then `:bd!`) |
 | `<Leader>pm` | Open Mason installer UI |
+
+## AstroNvim highlights
+
+Press `Space` and **wait**: a which-key popup lists every key that can follow (it also works after `g`, `z`,
+`]`, `"` etc.). `<Leader>fk` searches all keymaps by description, so you rarely need to remember these exactly.
+
+| Key | Action |
+|---|---|
+| `<Leader>e` | Toggle the file explorer (Neo-tree) |
+| `<Leader>o` | Jump focus between the explorer and the file |
+| `<Leader>c` / `<Leader>bc` | Close current buffer / close **all other** buffers (keep just this one) |
+| `<C-Left>` / `<C-Right>` | Make current split narrower / wider |
+| `<C-Up>` / `<C-Down>` | Make current split shorter / taller |
+| `<Leader>/` | Toggle comment on line (or selection in visual mode); `gcc` / `gc{motion}` also work |
+| `<Leader>n` | New empty file (save with `:w name`) |
+| `<Leader>R` | Rename the current file on disk |
+| `<Leader>h` | Home screen (dashboard) |
+| `<Leader>q` / `<Leader>Q` | Close window / quit Neovim (asks about unsaved files) |
+| `<C-s>` / `<C-q>` | Force save / force quit window |
+| `<Leader>fk` / `<Leader>fh` | Find keymaps / find help pages |
+| `<Leader>f'` / `<Leader>fr` | Find marks / registers (past yanks and deletes) |
+| `<Leader>ps` / `<Leader>pa` | Plugin status (Lazy) / update plugins and Mason tools |
+| `<Leader>us` / `<Leader>un` / `<Leader>ud` | Toggle spellcheck / cycle line numbering / toggle diagnostics |
+
+Inside the explorer: `a` add file (end the name with `/` for a folder), `d` delete, `r` rename, `c` copy,
+`m` move, `H` show/hide hidden files, `/` filter, `l` / `h` open / close folder, `O` open with the system
+app, `Y` copy path, `?` list all keys.
 
 # Core editing (plain Vim)
 
@@ -62,16 +82,68 @@ Most commands take a count (`3w`, `5j`, `2dd`) and combine as *operator + motion
 | `}` / `{` | Next / previous paragraph (blank-line separated) |
 | `)` / `(` | Next / previous sentence |
 | `%` | Jump to matching bracket |
-| `gg` / `G` / `42G` | First line / last line / line 42 |
-| `<C-d>` / `<C-u>` | Half page down / up |
+| `gg` / `G` | First line / last line |
+| `<C-d>` / `<C-u>` | Scroll half a page **d**own / **u**p |
+| `<C-f>` / `<C-b>` | Scroll a full page **f**orward / **b**ack |
+| `<C-e>` / `<C-y>` | Scroll the view one line, leaving the cursor where it is |
+| `H` / `M` / `L` | Cursor to top / middle / bottom of the screen |
 | `zz` / `zt` / `zb` | Scroll so cursor line is centre / top / bottom |
 | `<C-o>` / `<C-i>` | Jump back / forward (through jump history) |
 | `` `. `` | Jump to last edit |
 | `ma` / `` `a `` | Set mark `a` / jump to it |
 
+## Going to a line
+
+| Key | Action |
+|---|---|
+| `:42` then `Enter` | Go to line 42 |
+| `42G` or `42gg` | Same, without the command line |
+| `5j` / `5k` | Down / up 5 lines (the relative numbers in the gutter tell you the count) |
+| `50%` | Go to the line halfway through the file |
+| `<C-g>` | Show current line number, total lines and file name |
+| `nvim +42 file.R` | Open a file at line 42 from the shell |
+
+Jumps like `42G` go into the jump list, so `<C-o>` brings you back.
+
+## Single characters
+
+| Key | Action |
+|---|---|
+| `x` / `X` | Delete the character under / before the cursor |
+| `5x` | Delete 5 characters |
+| `r{c}` | Replace the character under the cursor with `{c}` (stay in normal mode) |
+| `s` | Delete the character and start typing in its place |
+| `xp` | Swap this character with the next one (fixes typos like `teh`) |
+| `x`, move, `p` | Move a character: cut it, go somewhere, paste after the cursor |
+| `~` | Toggle case of the character, then move right |
+| `ga` | Show the character's code (decimal, hex, octal) |
+| `<C-k>e'` (insert) | Digraph: type `é` (`:digraphs` lists them; `<C-v>u00e9` enters by Unicode code) |
+| `<BS>` / `<Del>` (insert) | Delete before / under the cursor; `<C-w>` deletes the previous word |
+
+## `i` versus `a`
+
+These two letters mean different things depending on what comes before them:
+
+- **On their own** (in normal mode) they start insert mode. The cursor sits *on* a character:
+  `i` **i**nserts before it, `a` **a**ppends after it. `I` / `A` do the same at the start / end of the line.
+- **After an operator** (`d`, `c`, `y`, `v`, `gU` ...) they begin a *text object*: `i` = **inner**
+  (just the thing), `a` = **a**round (the thing plus its delimiters or trailing space).
+
+With the cursor anywhere inside `print("hello world")`:
+
+| Keys | Result |
+|---|---|
+| `ci"` | Changes `hello world`, keeps the quotes: `print("")`, typing goes between them |
+| `ca"` | Changes `"hello world"` including the quotes: `print()`, typing goes inside the brackets |
+| `di(` | Deletes the arguments: `print()` |
+| `da(` | Deletes the brackets too: `print` |
+
+For words, `diw` removes just the word (leaving a double space), while `daw` also takes one adjacent space,
+so the sentence stays tidy. Rule of thumb: **`c` with `i`** to replace something, **`d` with `a`** to remove it.
+
 ## Text objects (use after an operator or in visual mode)
 
-`i` = inner, `a` = around (includes surrounding space/delimiters).
+`i` = inner, `a` = around (includes surrounding space/delimiters); see above.
 
 | Object | Meaning |
 |---|---|
@@ -155,6 +227,19 @@ Inside the undo tree panel:
 | `g~iw` | Toggle case of word |
 | `gUU` / `guu` | Whole line to UPPER / lower case |
 | `U` / `u` (visual) | Selection to UPPER / lower case |
+| `guu^~` | Sentence case for one line: all lower, then capitalise the first letter |
+| `:s/\v<(\w)(\w*)>/\u\1\L\2/g` | Title Case Every Word on the line |
+
+**Sentence case for a paragraph or selection.** Select it (`vip`, or `V` and move), press `:` and run
+
+```
+:'<,'>s/.*/\L&/ | '<,'>s/\v(^|[.!?]\s+)(\l)/\1\u\2/g
+```
+
+The first part lowercases everything; the second capitalises the first letter of each line and of each word
+following `.`, `!` or `?`. Fix proper nouns and "I" afterwards (`~` on the letter). In the replacement,
+`\u` uppercases the next character and `\L` lowercases everything after it. Use `%` in place of `'<,'>`
+for the whole file.
 
 ## Searching & replacing
 
