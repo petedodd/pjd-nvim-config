@@ -17,6 +17,14 @@ header-includes: |
 
 See also [AstroNvim shortcut list](https://docs.astronvim.com/mappings/) 
 
+TODO:
+- character (eg move, delete)
+- apply sentence case
+- cntrl fudb for movement
+- AstroNvim highlights like <leader> e, bc, cntrl + left for resizing
+- goto line n
+- more explanation of i vs a
+
 
 # Essentials
 
