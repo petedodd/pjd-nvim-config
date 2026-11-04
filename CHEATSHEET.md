@@ -584,6 +584,20 @@ Inside a Neogit buffer itself: `s`/`u` stage/unstage under cursor, `c` open comm
 In Markdown buffers these `<Leader>t...` keys override AstroNvim's terminal keys of the same name
 (e.g. `<Leader>tt`); use `:` commands or open terminals from another buffer if needed.
 
+## Export (Pandoc)
+
+Like Org's export, but via `pandoc`. Each key saves the buffer, runs pandoc in the background from
+the file's directory and writes the output next to the source (`notes.md` → `notes.pdf`). YAML front
+matter (title, author, `geometry`, ...) is honoured. Config in `lua/plugins/markdown-export.lua`.
+
+| Key | Action |
+|---|---|
+| `,el` | Export to LaTeX (`.tex`, standalone) |
+| `,eh` | Export to HTML (standalone, math via MathJax) |
+| `,ep` | Export to PDF (via `xelatex`, so Unicode works) |
+| `,ed` | Export to Word (`.docx`) |
+| `,eo` | Open the last exported file in the default app |
+
 # LaTeX (VimTeX)
 
 Stack: **VimTeX** (compile with `latexmk`, view, motions, completion), LuaSnip snippets (`luasnippets/tex.lua`),
