@@ -46,8 +46,8 @@ Press `Space` and **wait**: a which-key popup lists every key that can follow (i
 | `<Leader>e` | Toggle the file explorer (Neo-tree) |
 | `<Leader>o` | Jump focus between the explorer and the file |
 | `<Leader>c` / `<Leader>bc` | Close current buffer / close **all other** buffers (keep just this one) |
-| `<C-Left>` / `<C-Right>` | Make current split narrower / wider |
-| `<C-Up>` / `<C-Down>` | Make current split shorter / taller |
+| `<M-h/j/k/l>` (Option+hjkl) | Resize split: moves the divider left/down/up/right (works in terminals too) |
+| `<M-r>` (Option+r) | Jump to the console (R / Python / Julia / terminal) and back |
 | `<Leader>/` | Toggle comment on line (or selection in visual mode); `gcc` / `gc{motion}` also work |
 | `<C-;>` / `gcA` | Comment at end of line, Emacs-style (also `<C-;>` in insert mode); jumps into an existing trailing comment |
 | `<Leader>n` | New empty file (save with `:w name`) |
@@ -282,7 +282,7 @@ Search is case-insensitive unless you type a capital (`ignorecase` + `smartcase`
 | `<Bar>` (i.e. `Shift-\`) / `\` | Vertical / horizontal split (AstroNvim) |
 | `:vsp file` / `:sp file` | Open file in vertical / horizontal split |
 | `<C-h/j/k/l>` | Move to split left/down/up/right |
-| `<C-Up/Down/Left/Right>` | Resize split |
+| `<M-h/j/k/l>` (Option+hjkl) | Resize split: moves the divider left/down/up/right; also in terminal mode. (`<C-arrows>` also resize but macOS takes them for Spaces) |
 | `<C-w>=` | Make all splits equal size |
 | `<C-w>o` | Close all other splits |
 | `<C-w>x` | Swap with next split |
@@ -382,6 +382,7 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,ri` | Interrupt (Ctrl-C) the running command | | yes |
 | `,rR` | Restart console | | yes |
 | `,rw` | Jump into the console window (`<C-\><C-n>` then `<C-w>p` to come back) | | yes |
+| `<M-r>` (Option+r) | Toggle between script and console; reopens a hidden console. Works from insert and terminal mode; in other files it finds any terminal or opens one | yes | yes |
 
 R-only extras (object browser `,ro`, `,rv` View, `,rg` plot, …) are listed under **R** below.
 While a debug session is running, iron sends to the DAP REPL instead of the console.
