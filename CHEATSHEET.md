@@ -49,6 +49,7 @@ Press `Space` and **wait**: a which-key popup lists every key that can follow (i
 | `<C-Left>` / `<C-Right>` | Make current split narrower / wider |
 | `<C-Up>` / `<C-Down>` | Make current split shorter / taller |
 | `<Leader>/` | Toggle comment on line (or selection in visual mode); `gcc` / `gc{motion}` also work |
+| `<C-;>` / `gcA` | Comment at end of line, Emacs-style (also `<C-;>` in insert mode); jumps into an existing trailing comment |
 | `<Leader>n` | New empty file (save with `:w name`) |
 | `<Leader>R` | Rename the current file on disk |
 | `<Leader>h` | Home screen (dashboard) |
@@ -512,7 +513,7 @@ Configured (`lua/plugins/r.lua`) to use Emacs/ESS-style `##` instead of Neovim's
 | `gc` (visual) | Comment the selected lines |
 | `<Leader>/` (visual) | Same as `gc` in visual mode |
 | `gco` / `gcO` | Insert a new commented line below / above |
-| `gcA` | Insert a comment at the end of the current line |
+| `<C-;>` / `gcA` | Emacs-style end-of-line comment (single `#`, ESS convention); jumps into an existing one; works in insert mode too |
 
 # Debugging (nvim-dap)
 
