@@ -44,7 +44,8 @@ Press `Space` and **wait**: a which-key popup lists every key that can follow (i
 | Key | Action |
 |---|---|
 | `<Leader>e` | Toggle the file explorer (Neo-tree) |
-| `<Leader>o` | Jump focus between the explorer and the file |
+| `<Leader>E` | Jump focus between the explorer and the file (`<Leader>o` is now Org) |
+| `<Leader>ge` / `<Leader>be` | Floating explorer of git-changed files / open buffers |
 | `<Leader>c` / `<Leader>bc` | Close current buffer / close **all other** buffers (keep just this one) |
 | `<M-h/j/k/l>` (Option+hjkl) | Resize split: moves the divider left/down/up/right (works in terminals too) |
 | `<M-r>` (Option+r) | Jump to the console (R / Python / Julia / terminal) and back |
@@ -60,9 +61,25 @@ Press `Space` and **wait**: a which-key popup lists every key that can follow (i
 | `<Leader>ps` / `<Leader>pa` | Plugin status (Lazy) / update plugins and Mason tools |
 | `<Leader>us` / `<Leader>un` / `<Leader>ud` | Toggle spellcheck / cycle line numbering / toggle diagnostics |
 
-Inside the explorer: `a` add file (end the name with `/` for a folder), `d` delete, `r` rename, `c` copy,
-`m` move, `H` show/hide hidden files, `/` filter, `l` / `h` open / close folder, `O` open with the system
-app, `Y` copy path, `?` list all keys.
+Inside the explorer (Neo-tree):
+
+| Key | Action |
+|---|---|
+| `l` / `h` | Open file or folder / close folder (or go to parent) |
+| `<CR>` / `s` / `S` / `t` | Open / in vertical split / in horizontal split / in new tab |
+| `P` | Toggle a floating preview of the file (`<C-f>` / `<C-b>` scroll it) |
+| `a` / `A` | Add file (end the name with `/` for a folder) / add folder |
+| `r` / `b` | Rename / rename keeping the extension |
+| `d` / `T` | Delete / move to trash |
+| `y` / `x` / `p` | Copy / cut / paste (mark several with `y`/`x`, then `p` in the target folder) |
+| `c` / `m` | Copy / move to a typed path |
+| `z` / `Z` / `C` | Collapse all / expand all / collapse folder under cursor |
+| `.` / `<BS>` | Make the folder under cursor the root / go up one level |
+| `H` / `/` / `<C-x>` | Show/hide hidden files / fuzzy filter / clear filter |
+| `<` / `>` | Switch source: files, buffers, git, diagnostics |
+| `[g` / `]g` | Previous / next git-modified file |
+| `i` / `Y` / `O` | File details / copy path (choose format) / open with the system app |
+| `R` / `q` / `?` | Refresh / close the explorer / list all keys |
 
 # Core editing (plain Vim)
 
@@ -727,6 +744,8 @@ captures go to `~/org/refile.org`. `:Org help` lists every mapping (they mirror 
 | `<Leader>oa` | Open the agenda (anywhere) |
 | `<Leader>oc` | Capture a note/TODO (anywhere); `<C-c>` save, `<Leader>ok` abort, `<Leader>or` refile |
 | `<Tab>` / `<S-Tab>` | Fold/unfold heading / cycle the whole file |
+| `<CR>` (insert, end of a list item) | Auto bullet: start the next item (`-`, `+`, `1.` numbering, `[ ]` checkbox); `<CR>` on an empty item ends the list |
+| `<M-CR>` (Option+Enter, insert or normal) | New heading or list item below, from anywhere (Emacs `M-RET`) |
 | `<Leader><CR>` | New heading (or list item) below, at the same level |
 | `<<` / `>>` | Promote / demote heading (`<s` / `>s` for the whole subtree) |
 | `cit` / `ciT` | Cycle TODO keyword forward / backward |
