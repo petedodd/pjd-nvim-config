@@ -186,6 +186,12 @@ E.g. `ciw` change word, `dap` delete paragraph, `yi(` copy what's inside bracket
 | `>` / `<` | Indent / dedent selection (`.` repeats) |
 | `<Tab>` / `<S-Tab>` | Indent / dedent selection and keep it selected (AstroNvim) |
 
+**Select to a search hit** (like Emacs `C-SPC C-s pattern`): press `v` then `/pattern<CR>`. This selects from the
+cursor up to and including the first character of the next match; use `/pattern/e<CR>` to go to the end of the
+match, or `?pattern<CR>` to search backwards. `n` / `N` extend the selection to further hits. You can skip the
+selection and use the search as a motion straight after an operator, e.g. `d/pattern<CR>` deletes up to (but not
+including) the match.
+
 ## Editing
 
 | Key | Action |
