@@ -754,6 +754,8 @@ captures go to `~/org/refile.org`. `:Org help` lists every mapping (they mirror 
 | `<M-CR>` (Option+Enter, insert or normal) | New heading or list item below, from anywhere (Emacs `M-RET`) |
 | `<Leader><CR>` | New heading (or list item) below, at the same level |
 | `<<` / `>>` | Promote / demote heading (`<s` / `>s` for the whole subtree) |
+| `<M-Up>` / `<M-Down>` (Option+arrows, insert or normal) | Move heading (with subtree) or list item (with sub-items) up / down past its sibling; plain line otherwise (Emacs `M-up/down`). Numbered lists are not renumbered |
+| `<M-Left>` / `<M-Right>` | Promote / demote heading or list item (Emacs `M-left/right`) |
 | `cit` / `ciT` | Cycle TODO keyword forward / backward |
 | `<Leader>o,` | Set priority |
 | `<Leader>ot` | Set tags |

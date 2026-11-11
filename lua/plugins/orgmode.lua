@@ -7,6 +7,10 @@
 -- <CR> on an empty item removes the bullet and ends the list. Anywhere else <CR> behaves as before
 -- (tables still get orgmode's row handling). <M-CR> is Emacs M-RET: new heading/item from anywhere.
 -- Logic lives in lua/org_bullets.lua.
+--
+-- Emacs M-arrows (insert or normal): <M-Up>/<M-Down> move the heading (with subtree) or list item
+-- (with sub-items) past its sibling, or the plain line otherwise (lua/org_move.lua).
+-- <M-Left>/<M-Right> promote/demote the heading or list item (orgmode's << / >>).
 
 ---@type LazySpec
 return {
@@ -30,6 +34,15 @@ return {
         buffer = buf,
         desc = "Org new heading/item (M-RET)",
       })
+      local arrows = {
+        ["<M-Up>"] = { [[<Cmd>lua require("org_move").up()<CR>]], "Org move heading/item up" },
+        ["<M-Down>"] = { [[<Cmd>lua require("org_move").down()<CR>]], "Org move heading/item down" },
+        ["<M-Left>"] = { [[<Cmd>lua require("orgmode").action("org_mappings.do_promote")<CR>]], "Org promote" },
+        ["<M-Right>"] = { [[<Cmd>lua require("orgmode").action("org_mappings.do_demote")<CR>]], "Org demote" },
+      }
+      for lhs, m in pairs(arrows) do
+        vim.keymap.set({ "i", "n" }, lhs, m[1], { buffer = buf, desc = m[2] })
+      end
     end
     vim.api.nvim_create_autocmd("FileType", {
       pattern = "org",
