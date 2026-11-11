@@ -90,7 +90,13 @@ end
 local function move(dir)
   local line = vim.api.nvim_get_current_line()
   if is_headline(line) then
-    require("orgmode").action(dir < 0 and "org_mappings.move_subtree_up" or "org_mappings.move_subtree_down")
+    -- orgmode uses :move, whose "N lines moved" message becomes a hit-enter prompt with cmdheight=0
+    local report = vim.o.report
+    vim.o.report = 99999
+    local ok, err =
+      pcall(require("orgmode").action, dir < 0 and "org_mappings.move_subtree_up" or "org_mappings.move_subtree_down")
+    vim.o.report = report
+    if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
   elseif is_list_item(line) then
     local item = listitem_at_cursor()
     if item then
