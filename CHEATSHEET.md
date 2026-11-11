@@ -29,6 +29,8 @@ See also [AstroNvim shortcut list](https://docs.astronvim.com/mappings/)
 | `<Leader>w` | Save file |
 | `<Leader>c` | Close buffer |
 | `]b` / `[b` | Next / previous buffer |
+| `<M-1>` .. `<M-9>` | Jump to the 1st .. 9th buffer tab |
+| `<Leader>bb` | Pick a buffer by the letter shown on its tab |
 | `<C-h/j/k/l>` | Move to split left/down/up/right |
 | `<Leader>tf` | Floating terminal |
 | `<Leader>th` / `<Leader>tv` | Horizontal / vertical terminal |
@@ -285,8 +287,9 @@ Search is case-insensitive unless you type a capital (`ignorecase` + `smartcase`
 
 | Key | Action |
 |---|---|
-| `]b` / `[b` | Next / previous buffer in the tabline (count works, e.g. `3]b`) |
-| `<Leader>bb` | Pick a buffer by letter from the tabline |
+| `]b` / `[b` | Next / previous buffer in the tabline; a count moves that many tabs from the current one (`3]b`) |
+| `<M-1>` .. `<M-9>` (Option+digit) | Jump to the 1st .. 9th tab, counting from the left (follows `<Leader>bs` sorts) |
+| `<Leader>bb` | Pick a buffer by letter: each tab shows a letter, press it to jump |
 | `<Leader>fb` | Fuzzy-find open buffers |
 | `<Leader>bp` / `<C-^>` | Jump back to the previously used buffer |
 | `>b` / `<b` | Move current buffer tab right / left |
