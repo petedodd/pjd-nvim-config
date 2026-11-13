@@ -11,6 +11,7 @@
 -- Emacs M-arrows (insert or normal): <M-Up>/<M-Down> move the heading (with subtree) or list item
 -- (with sub-items) past its sibling, or the plain line otherwise (lua/org_move.lua).
 -- <M-Left>/<M-Right> promote/demote the heading or list item (orgmode's << / >>).
+-- <S-Left>/<S-Right> on a heading cycle its TODO keyword (orgmode's ciT / cit).
 
 ---@type LazySpec
 return {
@@ -43,6 +44,25 @@ return {
       for lhs, m in pairs(arrows) do
         vim.keymap.set({ "i", "n" }, lhs, m[1], { buffer = buf, desc = m[2] })
       end
+      -- Emacs S-Left/S-Right on a heading: cycle TODO state back/forward. Elsewhere the key keeps
+      -- its usual meaning (word back/forward).
+      local function todo_cycle(lhs, action)
+        return function()
+          if vim.api.nvim_get_current_line():match "^%*+%s" then
+            require("orgmode").action(action)
+          else
+            vim.api.nvim_feedkeys(vim.keycode(lhs), "n", false)
+          end
+        end
+      end
+      vim.keymap.set({ "i", "n" }, "<S-Right>", todo_cycle("<S-Right>", "org_mappings.todo_next_state"), {
+        buffer = buf,
+        desc = "Org next TODO state",
+      })
+      vim.keymap.set({ "i", "n" }, "<S-Left>", todo_cycle("<S-Left>", "org_mappings.todo_prev_state"), {
+        buffer = buf,
+        desc = "Org previous TODO state",
+      })
     end
     vim.api.nvim_create_autocmd("FileType", {
       pattern = "org",

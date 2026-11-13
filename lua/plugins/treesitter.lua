@@ -16,6 +16,7 @@ return {
       "rnoweb", -- Sweave (.Rnw)
       "latex", -- not used for highlighting (VimTeX does that), but needed by nabla.nvim math preview
       "bibtex",
+      "commonlisp", -- Lisp; also used for Emacs Lisp (.el files get filetype "lisp")
       -- add more arguments for adding more treesitter parsers
     })
   end,

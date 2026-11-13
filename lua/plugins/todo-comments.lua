@@ -1,0 +1,62 @@
+-- Highlight keywords in comments, mirroring the Emacs hl-todo setup:
+-- bold coloured keyword (plus trailing colon), no colon required, rest of the comment untouched.
+-- todo-comments.nvim itself comes from AstroNvim (]T / [T jump, <Leader>fT find).
+
+---@type LazySpec
+return {
+  "folke/todo-comments.nvim",
+  specs = {
+    {
+      "AstroNvim/astrocore",
+      opts = function(_, opts)
+        -- <Leader>fT (AstroNvim) searches the whole project; these narrow the same picker
+        local function todos(picker_opts)
+          return function()
+            require("lazy").load { plugins = { "todo-comments.nvim" } }
+            require("snacks").picker.todo_comments(picker_opts())
+          end
+        end
+        opts.mappings.n["<Leader>fx"] = {
+          todos(function() return { dirs = { vim.api.nvim_buf_get_name(0) } } end),
+          desc = "Find TODOs in this file",
+        }
+        opts.mappings.n["<Leader>fX"] = {
+          todos(function() return { buffers = true } end),
+          desc = "Find TODOs in open buffers",
+        }
+      end,
+    },
+  },
+  opts = {
+    merge_keywords = false, -- use exactly this list, not the plugin's defaults
+    keywords = {
+      TODO = { icon = " ", color = "warning" },
+      FIXME = { icon = " ", color = "error" },
+      BUG = { icon = " ", color = "error" },
+      HACK = { icon = " ", color = "constant" },
+      REVIEW = { icon = " ", color = "keyword" },
+      CHECK = { icon = " ", color = "keyword" },
+      NOTE = { icon = " ", color = "success" },
+      OK = { icon = " ", color = "success" },
+      DONE = { icon = " ", color = "success" },
+      DEPRECATED = { icon = " ", color = "doc" },
+    },
+    colors = {
+      error = { "DiagnosticError", "ErrorMsg", "#DC2626" },
+      warning = { "DiagnosticWarn", "WarningMsg", "#FBBF24" },
+      constant = { "Constant", "#D97706" },
+      keyword = { "Keyword", "Statement", "#7C3AED" },
+      success = { "DiagnosticOk", "#10B981" },
+      doc = { "@string.documentation", "Comment", "#6B7280" },
+    },
+    gui_style = { fg = "BOLD", bg = "NONE" },
+    highlight = {
+      keyword = "fg", -- coloured bold text, not a background block
+      after = "", -- leave the rest of the comment alone
+      -- no colon needed; first keyword on each line. ":" ends the word explicitly because some
+      -- filetypes (lisp) count it as a keyword char, so "TODO:" would fail a plain \>
+      pattern = [[.{-}<(KEYWORDS)%(>|:)]],
+    },
+    search = { pattern = [[\b(KEYWORDS)\b]] },
+  },
+}

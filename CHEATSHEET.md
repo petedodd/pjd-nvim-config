@@ -217,6 +217,10 @@ including) the match.
 | `gq{motion}` | Re-wrap text to `textwidth` (e.g. `gqap` reflows a paragraph) |
 | `=ap` / `gg=G` | Re-indent paragraph / whole file |
 
+## Highlighted comment keywords (like Emacs hl-todo)
+
+Inside comments, these show bold and coloured, colon optional: `TODO` (warning), `FIXME` `BUG` (error), `HACK` (constant), `REVIEW` `CHECK` (keyword), `NOTE` `OK` `DONE` (success), `DEPRECATED` (doc). Only the first keyword on a line is highlighted. `<Leader>fT` lists them all in the project, `<Leader>fx` in this file, `<Leader>fX` in open buffers (`]T` / `[T` are taken by neotest). The lists match the words anywhere, not just in comments. Edit the list in `lua/plugins/todo-comments.lua`.
+
 ## Undo tree (visual undo history)
 
 Vim's undo history is a *tree*, not a line: if you undo and then make a new change, the old "redo" branch
@@ -759,6 +763,7 @@ captures go to `~/org/refile.org`. `:Org help` lists every mapping (they mirror 
 | `<<` / `>>` | Promote / demote heading (`<s` / `>s` for the whole subtree) |
 | `<M-Up>` / `<M-Down>` (Option+arrows, insert or normal) | Move heading (with subtree) or list item (with sub-items) up / down past its sibling; plain line otherwise (Emacs `M-up/down`). Numbered lists are not renumbered |
 | `<M-Left>` / `<M-Right>` | Promote / demote heading or list item (Emacs `M-left/right`) |
+| `<S-Right>` / `<S-Left>` | On a heading: cycle TODO keyword forward / backward (Emacs `S-right/left`); elsewhere word motion as usual |
 | `cit` / `ciT` | Cycle TODO keyword forward / backward |
 | `<Leader>o,` | Set priority |
 | `<Leader>ot` | Set tags |
@@ -777,5 +782,6 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 
 | Filetype | Support |
 |---|---|
+| `.lisp`, `.el` | Treesitter highlighting via the `commonlisp` parser (Emacs Lisp files open as filetype `lisp`). Other languages: treesitter auto-installs a parser the first time you open a new filetype |
 | `.stan` | Syntax highlighting via `stan-vim` |
 | `.jl` | `julials` LSP (`lua/plugins/julia.lua`) + REPL keys above + `\alpha<Tab>` inserts the Greek letter (LaTeX-symbol completion). First start indexes for a minute or two. Update the server with `julia --project=~/.julia/environments/nvim-lspconfig -e 'using Pkg; Pkg.update()'` |
