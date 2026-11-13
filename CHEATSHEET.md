@@ -782,6 +782,6 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 
 | Filetype | Support |
 |---|---|
-| `.lisp`, `.el` | Treesitter highlighting via the `commonlisp` parser (Emacs Lisp files open as filetype `lisp`). Other languages: treesitter auto-installs a parser the first time you open a new filetype |
+| `.lisp`, `.el` | Treesitter highlighting via the `commonlisp` parser (Emacs Lisp files open as filetype `lisp`, as do `.spacemacs`, `.emacs` and any file whose first line has `-*- mode: emacs-lisp -*-`; see `lua/plugins/filetypes.lua`). Other languages: treesitter auto-installs a parser the first time you open a new filetype |
 | `.stan` | Syntax highlighting via `stan-vim` |
 | `.jl` | `julials` LSP (`lua/plugins/julia.lua`) + REPL keys above + `\alpha<Tab>` inserts the Greek letter (LaTeX-symbol completion). First start indexes for a minute or two. Update the server with `julia --project=~/.julia/environments/nvim-lspconfig -e 'using Pkg; Pkg.update()'` |
