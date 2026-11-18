@@ -17,6 +17,14 @@ return {
       "latex", -- not used for highlighting (VimTeX does that), but needed by nabla.nvim math preview
       "bibtex",
       "commonlisp", -- Lisp; also used for Emacs Lisp (.el files get filetype "lisp")
+      -- Occasional-use languages: highlighting only (no LSP), preinstalled so they work offline / on HPC
+      "javascript",
+      "typescript",
+      "tsx",
+      "json",
+      "html",
+      "css",
+      "ruby",
       -- add more arguments for adding more treesitter parsers
     })
   end,
