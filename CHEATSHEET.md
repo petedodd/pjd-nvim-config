@@ -8,6 +8,9 @@ fontsize: 10pt
 mainfont: "DejaVu Sans"
 monofont: "DejaVu Sans Mono"
 colorlinks: true
+toc: true
+toc-depth: 2
+toc-title: "Contents"
 header-includes: |
   \usepackage{iftex}
   \ifPDFTeX\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}\fi
