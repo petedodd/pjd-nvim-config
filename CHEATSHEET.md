@@ -1,6 +1,6 @@
 ---
 title: "Neovim / AstroNvim Cheat Sheet"
-subtitle: "Custom keys for R, Python, LaTeX, Git (Neogit) and Markdown"
+subtitle: "Custom keys for R, Python, C/C++, Fortran, Rust, LaTeX, Git (Neogit) and Markdown"
 author: "pjd"
 date: \today
 geometry: margin=2.2cm
@@ -323,9 +323,10 @@ Search is case-insensitive unless you type a capital (`ignorecase` + `smartcase`
 Wrap is **on** by default (`lua/plugins/options.lua`), breaking at word boundaries. Toggle with `<Leader>uw`
 (or `:set wrap!`). `gj`/`gk` always move by screen line, `g0`/`g$` to start/end of screen line.
 
-# LSP (Python, R, Lua, ...)
+# LSP (Python, R, Lua, C/C++, Fortran, Rust, ...)
 
-Active for any file with a language server attached (Python: `basedpyright` + `ruff`; R: `r_language_server`).
+Active for any file with a language server attached (Python: `basedpyright` + `ruff`; R: `r_language_server`;
+C/C++: `clangd`; Fortran: `fortls`; Rust: `rust-analyzer`; CMake: `neocmakelsp`).
 
 | Key | Action |
 |---|---|
@@ -546,9 +547,47 @@ Configured (`lua/plugins/r.lua`) to use Emacs/ESS-style `##` instead of Neovim's
 | `gco` / `gcO` | Insert a new commented line below / above |
 | `<C-;>` / `gcA` | Emacs-style end-of-line comment (single `#`, ESS convention); jumps into an existing one; works in insert mode too |
 
+# Compiled languages (C/C++, Fortran, Rust)
+
+AstroCommunity packs `cpp`, `cmake` and `rust` (`lua/community.lua`), plus local Fortran and gdb setup in
+`lua/plugins/compiled.lua`. The generic LSP keys above (`K`, `gd`, `<Leader>lr`, `<Leader>la`, ...) and
+the debugger keys below work in all of them.
+
+**Formatting.** C, C++ and Fortran are *not* formatted on save, so editing an existing codebase does not
+reformat whole files; use `<Leader>lf` when you want it. C/C++ format with clang-format (via clangd; drop a
+`.clang-format` file in the project root to set the style), Fortran with `fprettify` (2-space indent).
+Rust *is* formatted on save with `rustfmt`.
+
+| Language | What you get |
+|---|---|
+| C / C++ | `clangd` (diagnostics, completion, go-to, clang-tidy if a `.clang-tidy` exists). Needs a `compile_commands.json` in the project root for real projects: CMake writes one with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`, Make projects can use `bear -- make` |
+| Fortran | `fortls` (completion, hover, go-to across modules). Attaches in single files too; a `.fortls` JSON file in the project root sets source dirs / include paths |
+| Rust | `rustaceanvim` with `rust-analyzer` (from rustup: `rustup component add rust-analyzer`); runs `clippy` on save |
+| `Cargo.toml` | `crates.nvim`: latest versions shown inline, completion and hover on crate names |
+| `CMakeLists.txt` | `neocmakelsp` completion and hover |
+
+| Key / command | Action |
+|---|---|
+| `<Leader>lw` | C/C++: switch between source and header (`ClangdSwitchSourceHeader`) |
+| `:CMakeGenerate` / `:CMakeBuild` | Configure / build a CMake project (`cmake-tools.nvim`) |
+| `:CMakeRun` / `:CMakeDebug` | Run / debug the selected target |
+| `:CMakeSelectBuildType` / `:CMakeSelectLaunchTarget` | Pick Debug/Release, pick which executable to run |
+| `:RustLsp runnables` / `:RustLsp debuggables` | Pick and run / debug a binary or test |
+| `:RustLsp expandMacro` / `:RustLsp explainError` | Expand macro under cursor / explain the error on this line |
+| `:RustLsp openCargo` / `:RustLsp hover actions` | Jump to `Cargo.toml` / hover with actions |
+| `:make` then `:copen` | Run `make` (or whatever `makeprg` is) and list errors in the quickfix window; `]q` / `[q` step through them |
+| `<Leader>T` ... | Rust tests run in neotest as for Python |
+
+**Debugging compiled code.** Build with debug info first (`-g -O0`, e.g. `gfortran -g -O0 -fcheck=all`,
+`cmake -DCMAKE_BUILD_TYPE=Debug`, or a plain `cargo build`). Then `<Leader>dc` (F5) and choose a launch
+config: **LLDB** (`codelldb`; C, C++, Rust) or **GDB** (system `gdb`; C, C++, Fortran, the better choice for
+Fortran arrays and modules). Both ask for the path to the executable; the "(args)" variants also ask for
+command-line arguments.
+
 # Debugging (nvim-dap)
 
-Works for Python (`debugpy`, wired automatically) and any other configured adapter.
+Works for Python (`debugpy`, wired automatically), C/C++/Rust (`codelldb`), C/C++/Fortran (`gdb`) and any
+other configured adapter.
 
 | Key | Action |
 |---|---|

@@ -18,6 +18,14 @@ return {
   -- Julia: julials (LanguageServer.jl via Mason), treesitter, LaTeX-symbol completion (\alpha<Tab> → α)
   { import = "astrocommunity.pack.julia" },
 
+  -- Compiled languages (local extras incl. Fortran, gdb debugging, format-on-save policy: lua/plugins/compiled.lua)
+  -- C/C++: clangd (Mason), clangd_extensions, cmake-tools.nvim, codelldb debugger, treesitter c/cpp/cuda
+  { import = "astrocommunity.pack.cpp" },
+  -- CMakeLists.txt: neocmakelsp + treesitter
+  { import = "astrocommunity.pack.cmake" },
+  -- Rust: rustaceanvim (rust-analyzer from rustup, clippy on save), crates.nvim for Cargo.toml, TOML (taplo)
+  { import = "astrocommunity.pack.rust" },
+
   -- Inline variable values while debugging (Python via nvim-dap-python)
   { import = "astrocommunity.debugging.nvim-dap-virtual-text" },
 
