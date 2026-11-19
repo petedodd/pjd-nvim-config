@@ -41,6 +41,14 @@ See also [AstroNvim shortcut list](https://docs.astronvim.com/mappings/)
 | `exit` or `<C-d>` (at shell prompt) | Kill the terminal for good (or `<C-\><C-n>` then `:bd!`) |
 | `<Leader>pm` | Open Mason installer UI |
 
+Completion menu on the command line (`:`): it does not pop up by itself, press `<Tab>` to open it.
+
+| Key (command line) | Action |
+|---|---|
+| `<Tab>` / `<S-Tab>` | Open the menu / move down / move up |
+| `<Down>` / `<Up>` (also `<C-n>` / `<C-p>`, `<Right>` / `<Left>`) | Move down / up in the menu (with no menu open, `<Up>`/`<Down>` recall command history) |
+| `<C-y>` / `<C-e>` / `<End>` | Accept / cancel (restore what you typed) / hide the menu |
+
 ## AstroNvim highlights
 
 Press `Space` and **wait**: a which-key popup lists every key that can follow (it also works after `g`, `z`,
