@@ -7,6 +7,8 @@ return {
   opts = {
     filetypes = {
       -- Emacs Lisp has no parser of its own here; filetype "lisp" uses the commonlisp treesitter parser
+      -- gnuplot scripts; Neovim's default maps .gp to PARI/GP (not used here)
+      extension = { gp = "gnuplot" },
       filename = {
         [".spacemacs"] = "lisp",
         [".emacs"] = "lisp",

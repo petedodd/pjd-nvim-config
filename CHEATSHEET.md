@@ -1,6 +1,6 @@
 ---
 title: "Neovim / AstroNvim Cheat Sheet"
-subtitle: "Custom keys for R, Python, C/C++, Fortran, Rust, LaTeX, Git (Neogit) and Markdown"
+subtitle: "Custom keys for R, Python, MATLAB, Stata, gnuplot, C/C++, Fortran, Rust, LaTeX, Git (Neogit) and Markdown"
 author: "pjd"
 date: \today
 geometry: margin=2.2cm
@@ -388,9 +388,9 @@ falls back to plain `python3` (works, but no `%whos`, magics or nice tracebacks)
 | `<Leader>lf` | Format with ruff (also on save) |
 | `<Leader>la` | Code action (ruff fixes, organise imports, add type-ignore …) |
 
-## Sending code to a console — same keys in R, Python and Julia
+## Sending code to a console — same keys in R, Python, Julia, MATLAB, Stata, gnuplot
 
-R uses R.nvim; Python/Julia use iron.nvim with the keys mapped to match (`lua/plugins/repl.lua`).
+R uses R.nvim; Python/Julia/MATLAB/Stata/gnuplot use iron.nvim with the keys mapped to match (`lua/plugins/repl.lua`).
 The console opens in a vertical split on the right. A **chunk/cell** is an Rmd/Quarto/Rnw chunk in R,
 and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytext convention; Julia also accepts `##`).
 
@@ -417,6 +417,17 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,rR` | Restart console | | yes |
 | `,rw` | Jump into the console window (`<C-\><C-n>` then `<C-w>p` to come back) | | yes |
 | `<M-r>` (Option+r) | Toggle between script and console; reopens a hidden console. Works from insert and terminal mode; in other files it finds any terminal or opens one | yes | yes |
+
+**MATLAB, Stata, gnuplot** use the same keys as the Py / Jl column, with these differences:
+
+- **MATLAB** (`.m`): runs `matlab -nodesktop -nosplash`, or Octave if `matlab` is not on `PATH`. Cells are `%%` blocks.
+  `,rh` `help x`, `,rp` `disp(x)`, `,rn` `fieldnames(x)`, `,rt` `class(x)`, `,rs` `summary(x)`, `,rl` `whos`.
+- **Stata** (`.do`, `.ado`): runs console Stata (`stata-mp`, else `stata-se`, else `stata`). Sent code goes through a
+  temporary do-file run with `include`, so `///`, `#delimit ;` and loops work and locals survive between sends.
+  Cells are blocks between `* %%` or `// %%` lines. `,rh` `help x`, `,rp` `list x in 1/20`, `,rn` `describe x`,
+  `,rt` `codebook x, compact`, `,rs` `summarize x`, `,rl` `describe`. `,fc` does nothing (no parser).
+- **gnuplot** (`.gp`, `.gpi`, `.gnuplot`): runs `gnuplot`, plots open in their own window. Cells are `# %%` blocks.
+  `,rh` `help x`, `,rp` `print x`, `,rn` `show x`, `,rl` `show variables`. `,fc` does nothing.
 
 R-only extras (object browser `,ro`, `,rv` View, `,rg` plot, …) are listed under **R** below.
 While a debug session is running, iron sends to the DAP REPL instead of the console.
@@ -827,4 +838,7 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 | `.lisp`, `.el` | Treesitter highlighting via the `commonlisp` parser (Emacs Lisp files open as filetype `lisp`, as do `.spacemacs`, `.emacs` and any file whose first line has `-*- mode: emacs-lisp -*-`; see `lua/plugins/filetypes.lua`). Other languages: treesitter auto-installs a parser the first time you open a new filetype |
 | `.js`, `.ts`, `.tsx`, `.json`, `.html`, `.css`, `.rb` | Treesitter highlighting, indentation and text objects (`af`/`if` function, `ac`/`ic` class, ...) only; parsers are preinstalled (`lua/plugins/treesitter.lua`) so this works offline. No language server: if you start doing real work in one, `:LspInstall` offers `ts_ls` (JS/TS) or `ruby_lsp` (Ruby), or import `astrocommunity.pack.typescript` / `pack.ruby` in `lua/community.lua` |
 | `.stan` | Syntax highlighting via `stan-vim` |
+| `.m` | MATLAB: treesitter highlighting + REPL keys above. No LSP: `:LspInstall matlab_ls` would add one, but it needs a local MATLAB install |
+| `.do`, `.ado` | Stata: Vim's built-in `stata` syntax highlighting (there is no treesitter parser) + REPL keys above |
+| `.gp`, `.gpi`, `.gnuplot` | gnuplot: treesitter highlighting + REPL keys above. `.gp` is mapped to gnuplot in `lua/plugins/filetypes.lua` (Neovim's default is PARI/GP) |
 | `.jl` | `julials` LSP (`lua/plugins/julia.lua`) + REPL keys above + `\alpha<Tab>` inserts the Greek letter (LaTeX-symbol completion). First start indexes for a minute or two. Update the server with `julia --project=~/.julia/environments/nvim-lspconfig -e 'using Pkg; Pkg.update()'` |

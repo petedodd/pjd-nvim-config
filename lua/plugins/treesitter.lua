@@ -25,6 +25,8 @@ return {
       "html",
       "css",
       "ruby",
+      "gnuplot",
+      "matlab", -- Stata has no treesitter parser; it uses the runtime's syntax/stata.vim
       -- add more arguments for adding more treesitter parsers
     })
   end,

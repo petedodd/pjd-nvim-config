@@ -1,9 +1,13 @@
--- Python / Julia REPL: send code from the buffer to a console, with the same `,` keys as R.nvim
--- https://github.com/Vigemus/iron.nvim
+-- Python / Julia / MATLAB / Stata / gnuplot REPL: send code from the buffer to a console, with the
+-- same `,` keys as R.nvim. https://github.com/Vigemus/iron.nvim
 -- Python uses IPython when it is on PATH (e.g. installed in the venv picked with <Leader>lv),
--- otherwise plain python3. "Chunks" are `# %%` cells (Spyder / VS Code / Jupytext convention).
+-- otherwise plain python3. "Chunks" are `# %%` cells (Spyder / VS Code / Jupytext convention);
+-- MATLAB uses its own `%%` cells, Stata `* %%` or `// %%`.
+-- MATLAB falls back to Octave when matlab is not on PATH. Stata runs console Stata (stata-mp/se/stata)
+-- and sends code via a temporary file with `include`, so `///` continuations, #delimit and loops
+-- work and locals persist between sends.
 
-local fts = { "python", "julia" }
+local fts = { "python", "julia", "matlab", "stata", "gnuplot" }
 
 -- R-style ",rh"/",rp"/... object commands: format string applied to the word under the cursor
 local inspect = {
@@ -16,6 +20,16 @@ local inspect = {
     l = "varinfo()",
     s = "summary(%s)",
   },
+  matlab = { h = "help %s", p = "disp(%s)", n = "fieldnames(%s)", t = "class(%s)", l = "whos", s = "summary(%s)" },
+  stata = {
+    h = "help %s",
+    p = "list %s in 1/20",
+    n = "describe %s",
+    t = "codebook %s, compact",
+    l = "describe",
+    s = "summarize %s",
+  },
+  gnuplot = { h = "help %s", p = "print %s", n = "show %s", l = "show variables" },
 }
 
 local function python_repl()
@@ -24,6 +38,29 @@ local function python_repl()
     return { "ipython", "--no-autoindent", "--no-confirm-exit" }
   end
   return { vim.fn.executable "python3" == 1 and "python3" or "python" }
+end
+
+local function first_exe(cands)
+  for _, c in ipairs(cands) do
+    if vim.fn.executable(c[1]) == 1 then return c end
+  end
+  return cands[#cands]
+end
+
+local function matlab_repl()
+  return first_exe { { "matlab", "-nodesktop", "-nosplash" }, { "octave", "--no-gui", "--quiet" } }
+end
+
+local function stata_repl()
+  return first_exe { { "stata-mp", "-q" }, { "stata-se", "-q" }, { "stata", "-q" } }
+end
+
+-- Console Stata does not understand `///` or #delimit when typed, so write the lines to a do-file
+-- and `include` it (unlike `do`, include runs in the caller's scope, so locals survive).
+local stata_tmp = vim.fn.tempname() .. ".do"
+local function stata_format(lines)
+  vim.fn.writefile(lines, stata_tmp)
+  return { ('include "%s"'):format(stata_tmp), "" }
 end
 
 ---@type LazySpec
@@ -47,6 +84,19 @@ return {
             command = { "julia", "--banner=no" },
             format = common.bracketed_paste,
             block_dividers = { "# %%", "#%%", "##" },
+          },
+          matlab = {
+            command = matlab_repl,
+            block_dividers = { "%%" },
+          },
+          stata = {
+            command = stata_repl,
+            format = stata_format,
+            block_dividers = { "* %%", "// %%" },
+          },
+          gnuplot = {
+            command = { "gnuplot" },
+            block_dividers = { "# %%", "#%%" },
           },
         },
         repl_open_cmd = require("iron.view").split.vertical.botright(0.4),
@@ -87,9 +137,10 @@ return {
       if move then goto_next_nonblank(e + 1) end
     end
 
-    -- Python: the "function" is the enclosing top-level def/class (treesitter)
+    -- The "function" is the outermost enclosing def/class/function (treesitter; Python, Julia, MATLAB)
     local function send_function(move)
-      local node = vim.treesitter.get_node()
+      local ok, node = pcall(vim.treesitter.get_node)
+      node = ok and node or nil
       local target
       while node do
         local t = node:type()
@@ -106,6 +157,7 @@ return {
 
     local function word_cmd(key)
       local fmt = inspect[vim.bo.filetype][key]
+      if not fmt then return vim.notify("No such command for " .. vim.bo.filetype, vim.log.levels.WARN) end
       send { (fmt:gsub("%%s", vim.fn.expand "<cword>")) }
     end
 
@@ -142,10 +194,11 @@ return {
       map("n", "cc", function() iron.send_code_block(false) end, "Send cell (# %%)")
       map("n", "cd", function() iron.send_code_block(true) end, "Send cell, move to next")
       map("n", "m", function() iron.run_motion "send_motion" end, "Send motion")
+      local cmds = inspect[vim.bo[args.buf].filetype]
       for key, desc in pairs { h = "help", p = "print", n = "names/attributes", t = "type", s = "summary" } do
-        map("n", "r" .. key, function() word_cmd(key) end, desc .. " of word under cursor")
+        if cmds[key] then map("n", "r" .. key, function() word_cmd(key) end, desc .. " of word under cursor") end
       end
-      map("n", "rl", function() word_cmd "l" end, "List workspace variables")
+      if cmds.l then map("n", "rl", function() word_cmd "l" end, "List workspace variables") end
     end
 
     vim.api.nvim_create_autocmd("FileType", {

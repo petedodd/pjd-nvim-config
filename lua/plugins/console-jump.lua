@@ -4,7 +4,7 @@
 -- <M-...> is Option+key: Ghostty sends left Option as Alt (macos-option-as-alt = left).
 
 local r_fts = { r = true, rmd = true, quarto = true, rnoweb = true, rhelp = true }
-local iron_fts = { python = true, julia = true }
+local iron_fts = { python = true, julia = true, matlab = true, stata = true, gnuplot = true }
 
 local function is_term(buf) return vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buftype == "terminal" end
 
