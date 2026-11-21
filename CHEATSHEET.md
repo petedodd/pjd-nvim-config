@@ -850,3 +850,9 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 | `.do`, `.ado` | Stata: Vim's built-in `stata` syntax highlighting (there is no treesitter parser) + REPL keys above |
 | `.gp`, `.gpi`, `.gnuplot` | gnuplot: treesitter highlighting + REPL keys above. `.gp` is mapped to gnuplot in `lua/plugins/filetypes.lua` (Neovim's default is PARI/GP) |
 | `.jl` | `julials` LSP (`lua/plugins/julia.lua`) + REPL keys above + `\alpha<Tab>` inserts the Greek letter (LaTeX-symbol completion). First start indexes for a minute or two. Update the server with `julia --project=~/.julia/environments/nvim-lspconfig -e 'using Pkg; Pkg.update()'` |
+
+# Games
+
+| Command | What |
+|---|---|
+| `:Tetris` | Tetris in a floating window (`nvim-tetris`, `lua/plugins/games.lua`). `<Left>`/`<Right>` move, `<Up>` rotates, `<Down>` soft-drops, `<Space>` hard-drops. Speeds up every 10 lines. Letter keys are disabled while playing. No score or pause yet. Quit with `:q` |
