@@ -856,3 +856,6 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 | Command | What |
 |---|---|
 | `:Tetris` | Tetris in a floating window (`nvim-tetris`, `lua/plugins/games.lua`). `<Left>`/`<Right>` move, `<Up>` rotates, `<Down>` soft-drops, `<Space>` hard-drops. Speeds up every 10 lines. Letter keys are disabled while playing. No score or pause yet. Quit with `:q` |
+| `:KillKillKill` | Killer Sheep, a shooter: `h`/`l` move the cannon, `<Space>` fires, `<Esc>` quits. Sound if `paplay` or `cvlc` is installed |
+| `:Nvimesweeper` | Minesweeper in a floating window. `<CR>`/`x`/left-click reveals, `!` flags, `?` marks, `<Space>` cycles marks. With no arguments it asks for a difficulty; or give a preset: `:Nvimesweeper easy` / `medium` / `hard` / `insane` / `nightmare`; custom: `:Nvimesweeper width=30 height=16 mines=99`; `tab` opens it in a tab page that survives closing the window |
+| `:Playtime` | Menu of card games: FreeCell, Spider, Calculation, Shenzhen Solitaire, Penguin, Curds & Whey, Forty Fortunes, The Emissary, SET, Sweeper. `:Playtime <game>` (Tab completes) skips the menu. Mouse only: drag cards, or click to pick up and click to put down, right-click to drop. Each game has a "How to play" menu item. Minimises when it loses focus |
