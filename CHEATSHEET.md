@@ -41,6 +41,8 @@ See also [AstroNvim shortcut list](https://docs.astronvim.com/mappings/)
 | `exit` or `<C-d>` (at shell prompt) | Kill the terminal for good (or `<C-\><C-n>` then `:bd!`) |
 | `<Leader>pm` | Open Mason installer UI |
 
+*`<M-...>` (Option) keys need the terminal to send Option as Alt/Meta. In Ghostty (`~/.config/ghostty/config.ghostty`, outside this repo) only the **left** Option does: `macos-option-as-alt = left`, so right Option still types special characters (é, ©, ...). Because that takes left Option+3 away from typing `#` on a UK keyboard, `keybind = alt+3=text:\x23` puts it back. The cost: `<M-3>` (jump to tab 3) never reaches Neovim; use `<Leader>bb` or `]b` instead. Reload with `Ctrl+Shift+,`.*
+
 Completion menu on the command line (`:`): it does not pop up by itself, press `<Tab>` to open it.
 
 | Key (command line) | Action |
@@ -773,8 +775,8 @@ with comments continued with `%`. Existing long lines are only reflowed on reque
 | `:setlocal tw=0` | Turn auto-fill off in this buffer (`tw=80` turns it back on) |
 
 Refilling uses VimTeX's formatter, which keeps `\item`, `\begin`/`\end`, `\\` and comments on their own lines.
-On macOS the terminal must send Option as Meta for `M-q` (iTerm2: Profiles → Keys → Left Option = Esc+;
-Terminal.app: Profiles → Keyboard → "Use Option as Meta key").
+On macOS the terminal must send Option as Meta for `M-q` (Ghostty: `macos-option-as-alt = left`, see Essentials;
+iTerm2: Profiles → Keys → Left Option = Esc+; Terminal.app: Profiles → Keyboard → "Use Option as Meta key").
 
 ## Completion & snippets
 
