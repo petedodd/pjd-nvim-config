@@ -428,6 +428,8 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,rw` | Jump into the console window (`<C-\><C-n>` then `<C-w>p` to come back) | | yes |
 | `<M-r>` (Option+r) | Toggle between script and console; reopens a hidden console. Works from insert and terminal mode; in other files it finds any terminal or opens one | yes | yes |
 
+*Ctrl+Enter needs Ghostty's default `toggle_fullscreen` on that key removed: `keybind = ctrl+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`). Fullscreen is still on F11.*
+
 **MATLAB, Stata, gnuplot** use the same keys as the Py / Jl column, with these differences:
 
 - **MATLAB** (`.m`): runs `matlab -nodesktop -nosplash`, or Octave if `matlab` is not on `PATH`. Cells are `%%` blocks.
@@ -494,6 +496,8 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 | `,ip` | Install missing R packages detected by the language server |
 
 Run `:RMapsDesc` inside an R buffer for the full list.
+
+*Ctrl+Enter needs Ghostty's default `toggle_fullscreen` on that key removed: `keybind = ctrl+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`). Fullscreen is still on F11.*
 
 ## Linting (lintr)
 
