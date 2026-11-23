@@ -138,6 +138,41 @@ return {
       end,
     })
 
+    -- RStudio-style Ctrl+Enter: starts R if it is not running (,rf), otherwise sends the line and
+    -- moves down (,d) or sends the selection (,sd). Alt+Enter sends the paragraph (,pd).
+    -- Needs `keybind = ctrl+enter=unbind` in Ghostty (its default is toggle_fullscreen).
+    vim.api.nvim_create_autocmd("FileType", {
+      pattern = { "r", "rmd", "quarto", "rnoweb" },
+      desc = "Ctrl/Alt+Enter send keys",
+      callback = function(args)
+        local function r_down(fn)
+          return function()
+            if (vim.g.R_Nvim_status or 0) < 5 then return require("r.run").start_R "R" end
+            fn()
+          end
+        end
+        local o = { buffer = args.buf }
+        vim.keymap.set(
+          { "n", "i" },
+          "<C-CR>",
+          r_down(function() require("r.send").line "move" end),
+          vim.tbl_extend("force", o, { desc = "Start R / send line, move down" })
+        )
+        vim.keymap.set(
+          "x",
+          "<C-CR>",
+          r_down(function() require("r.send").selection(true) end),
+          vim.tbl_extend("force", o, { desc = "Start R / send selection, move down" })
+        )
+        vim.keymap.set(
+          { "n", "i" },
+          "<M-CR>",
+          r_down(function() require("r.send").paragraph(true) end),
+          vim.tbl_extend("force", o, { desc = "Start R / send paragraph, move down" })
+        )
+      end,
+    })
+
     vim.api.nvim_create_autocmd("FileType", {
       pattern = { "r", "rmd", "quarto" },
       desc = "lintr keymaps",

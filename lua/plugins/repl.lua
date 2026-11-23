@@ -199,6 +199,36 @@ return {
         if cmds[key] then map("n", "r" .. key, function() word_cmd(key) end, desc .. " of word under cursor") end
       end
       if cmds.l then map("n", "rl", function() word_cmd "l" end, "List workspace variables") end
+
+      -- RStudio-style Ctrl+Enter (as in R buffers): start the REPL if none is running (,rf),
+      -- otherwise send line / selection and move down (,d / ,sd). Alt+Enter: paragraph (,pd).
+      local function running()
+        local meta = require("iron.state").get_repl(vim.bo.filetype)
+        return meta and meta.job and vim.fn.jobwait({ meta.job }, 0)[1] == -1
+      end
+      local function or_start(fn)
+        return function()
+          if not running() then return start_repl() end
+          fn()
+        end
+      end
+      local o = { buffer = args.buf }
+      vim.keymap.set(
+        { "n", "i" },
+        "<C-CR>",
+        or_start(function() send_line(true) end),
+        vim.tbl_extend("force", o, { desc = "Start REPL / send line, move down" })
+      )
+      vim.keymap.set("x", "<C-CR>", or_start(function()
+        iron.visual_send()
+        goto_next_nonblank(vim.fn.line "'>" + 1)
+      end), vim.tbl_extend("force", o, { desc = "Start REPL / send selection, move down" }))
+      vim.keymap.set(
+        { "n", "i" },
+        "<M-CR>",
+        or_start(function() send_paragraph(true) end),
+        vim.tbl_extend("force", o, { desc = "Start REPL / send paragraph, move down" })
+      )
     end
 
     vim.api.nvim_create_autocmd("FileType", {

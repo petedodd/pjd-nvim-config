@@ -411,6 +411,8 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,d` | Send current line, move down | yes | yes |
 | `,ss` / `,sd` (visual) | Send selection / and move down | yes | yes |
 | `,pp` / `,pd` | Send paragraph / and jump to next | yes | yes |
+| `Ctrl+Enter` | Start console if none running, else send line (visual: selection) and move down; works in insert mode too | yes | yes |
+| `Alt+Enter` | Start console if none running, else send paragraph and jump to next | yes | yes |
 | `,fc` / `,fd` | Send enclosing function (Py: top-level `def`/`class`) / and move past it | yes | yes |
 | `,aa` | Send whole file | yes | yes |
 | `,cc` / `,cd` | Send current chunk/cell / and move to next | yes | yes |
@@ -472,6 +474,8 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 | `,ss` (visual) | Send selection to R |
 | `,pp` | Send paragraph to R (stay put) |
 | `,pd` | Send paragraph to R, jump to start of next paragraph (press repeatedly to step through a script) |
+| `Ctrl+Enter` | RStudio-style: start R if not running, else send line (visual: selection) and move down; also in insert mode |
+| `Alt+Enter` | Start R if not running, else send paragraph and jump to next |
 | `,fc` | Send the function the cursor is inside (stay put) |
 | `,fd` | Send the function the cursor is inside, jump to first line after it |
 | `,fa` | Send all top-level functions in the file |
