@@ -845,7 +845,7 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 |---|---|
 | `.lisp`, `.el` | Treesitter highlighting via the `commonlisp` parser (Emacs Lisp files open as filetype `lisp`, as do `.spacemacs`, `.emacs` and any file whose first line has `-*- mode: emacs-lisp -*-`; see `lua/plugins/filetypes.lua`). Other languages: treesitter auto-installs a parser the first time you open a new filetype |
 | `.js`, `.ts`, `.tsx`, `.json`, `.html`, `.css`, `.rb` | Treesitter highlighting, indentation and text objects (`af`/`if` function, `ac`/`ic` class, ...) only; parsers are preinstalled (`lua/plugins/treesitter.lua`) so this works offline. No language server: if you start doing real work in one, `:LspInstall` offers `ts_ls` (JS/TS) or `ruby_lsp` (Ruby), or import `astrocommunity.pack.typescript` / `pack.ruby` in `lua/community.lua` |
-| `.stan` | Syntax highlighting via `stan-vim` |
+| `.stan` | Syntax highlighting via `stan-vim` + `stan_ls` language server (`lua/plugins/stan.lua`, installed by Mason): errors and warnings from the bundled stanc3 compiler as you type, completion, hover (`K`), rename (`<Leader>lr`). Format on save is off for Stan; `<Leader>lf` formats with stanc's auto-formatter. The diagnostics come from the server's own stanc3, not your CmdStan install |
 | `.m` | MATLAB: treesitter highlighting + REPL keys above. No LSP: `:LspInstall matlab_ls` would add one, but it needs a local MATLAB install |
 | `.do`, `.ado` | Stata: Vim's built-in `stata` syntax highlighting (there is no treesitter parser) + REPL keys above |
 | `.gp`, `.gpi`, `.gnuplot` | gnuplot: treesitter highlighting + REPL keys above. `.gp` is mapped to gnuplot in `lua/plugins/filetypes.lua` (Neovim's default is PARI/GP) |
