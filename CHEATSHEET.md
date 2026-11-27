@@ -125,6 +125,30 @@ Most commands take a count (`3w`, `5j`, `2dd`) and combine as *operator + motion
 | `` `. `` | Jump to last edit |
 | `ma` / `` `a `` | Set mark `a` / jump to it |
 
+## Moving in insert mode (without pressing Esc)
+
+| Key | Action |
+|---|---|
+| `<C-a>` / `<C-e>` | Start of line (first non-blank) / end of line (Emacs-style, added in this config) |
+| Arrow keys | Move by character / line |
+| `<S-Left>` / `<S-Right>` (or `<C-Left>` / `<C-Right>`) | Back / forward one word |
+| `<Home>` / `<End>` | Start / end of line |
+| `<C-Home>` / `<C-End>` | Start / end of file |
+| `<C-o>{cmd}` | Run **one** normal-mode command, then return to insert mode |
+| `<C-w>` / `<C-u>` / `<C-h>` | Delete word before cursor / delete back to start of line / backspace |
+
+`<C-o>` works with any motion: `<C-o>w`, `<C-o>b`, `<C-o>f(`, `<C-o>zz` (centre screen), `<C-o>G`,
+`<C-o>D` (delete to end of line), `<C-o>dd`. LaTeX's `<M-q>` is just `<C-o>gwip`.
+
+Caveats:
+
+- `<C-e>` is shared: if Copilot ghost text is showing it **dismisses** it; if the completion menu is open
+  it **hides** it; otherwise it goes to end of line. Press it twice if needed.
+- `<C-n>` / `<C-p>` / `<C-j>` / `<C-k>` drive the completion menu (and `<C-j>` accepts a Copilot line), not the cursor.
+- `<M-letter>` (left Option in Ghostty) arrives as `Esc` + letter, so e.g. `<M-b>` moves back a word
+  but leaves you in **normal** mode.
+- Often quickest of all: `Esc` then `A` (append at end of line), `I` (insert at start), `o` / `O` (new line below / above).
+
 ## Going to a line
 
 | Key | Action |
