@@ -231,6 +231,21 @@ match, or `?pattern<CR>` to search backwards. `n` / `N` extend the selection to 
 selection and use the search as a motion straight after an operator, e.g. `d/pattern<CR>` deletes up to (but not
 including) the match.
 
+## Whole buffer ("select all")
+
+| Key | Action |
+|---|---|
+| `ggVG` | Select everything (like Word's Ctrl+A); then `y`, `d`, `>`, `gU`, `:` ... |
+| `ggyG` / `:%y` | Copy whole buffer, no selection (goes to the system clipboard) |
+| `ggdG` / `:%d` | Delete everything |
+| `gg=G` | Re-indent whole file |
+
+`ggVGy` and `ggyG` copy the same text: use `V` when you want to see or adjust the selection first
+(e.g. `k` to drop the last line), the direct form when you don't. `G` is line-wise, so `yG` / `dG` / `VG`
+always include the **whole** last line. Avoid lowercase `ggvG`: character-wise, it stops at the cursor's
+column on the last line and can cut off its end. `%` means "every line" in any `:` command (`:%s`, `:%y`, `:%d`).
+Normal-mode `<C-a>` is *not* select-all: it increments the number under the cursor (`<C-x>` decrements).
+
 ## Editing
 
 | Key | Action |
