@@ -45,7 +45,10 @@ return {
     opts = function()
       -- The plugin's default link command puts -lc -lm before the objects, which Ubuntu's
       -- linker (--as-needed) drops, giving "undefined reference to sin/pow/...". Same flags
-      -- as the plugin's Linux defaults, but with the libraries after the objects.
+      -- as the plugin's Linux defaults, but with the libraries after the objects. Linux only:
+      -- on macOS these flags hide snprintf (the plugin uses -D_DARWIN_C_SOURCE there), and
+      -- Apple's linker has no ordering problem, so the plugin defaults are used as-is.
+      if vim.fn.has "linux" == 0 then return {} end
       local cflags = {
         "cc", "-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-DNDEBUG", "-DFEATURE_SOUND",
         "-O3", "-g", "-D_POSIX_C_SOURCE=199309", "-D_GNU_SOURCE", "-flto=auto",
