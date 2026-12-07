@@ -246,6 +246,19 @@ always include the **whole** last line. Avoid lowercase `ggvG`: character-wise, 
 column on the last line and can cut off its end. `%` means "every line" in any `:` command (`:%s`, `:%y`, `:%d`).
 Normal-mode `<C-a>` is *not* select-all: it increments the number under the cursor (`<C-x>` decrements).
 
+## Word count
+
+| Key | Action |
+|---|---|
+| `g<C-g>` (visual) | Count the selection: "Selected 3 of 42 Lines; 57 of 610 Words; ..." (selection of total) |
+| `g<C-g>` (normal) | Cursor position plus total lines / words / bytes of the buffer |
+| `:echo wordcount().words` | Buffer word total (in scripts; `.visual_words` for a selection) |
+
+In **markdown, org and plain-text** buffers the statusline (right side, before the line:col) shows a live
+`N words`; in visual mode it changes to `selected/total words`. A "word" is any run of non-blank characters,
+so `don't` and `e.g.` count once, but a lone markdown `#` or `-` also counts. The `g<C-g>` message vanishes on
+the next action: `:messages` brings it back. (Config: `lua/plugins/wordcount.lua`.)
+
 ## Editing
 
 | Key | Action |
