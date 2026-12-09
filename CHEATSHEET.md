@@ -322,19 +322,21 @@ Inside the undo tree panel:
 | `g~iw` | Toggle case of word |
 | `gUU` / `guu` | Whole line to UPPER / lower case |
 | `U` / `u` (visual) | Selection to UPPER / lower case |
-| `guu^~` | Sentence case for one line: all lower, then capitalise the first letter |
-| `:s/\v<(\w)(\w*)>/\u\1\L\2/g` | Title Case Every Word on the line |
+| `gs{motion}` | **S**entence case, e.g. `gsip` paragraph, `gsis` sentence, `gs$` to end of line |
+| `gss` | Sentence case for the current line (`3gss` = 3 lines) |
+| `gS{motion}` | Title Case, e.g. `gSip`, `gSiw` |
+| `gSS` | Title Case for the current line (headings) |
+| `gs` / `gS` (visual) | Sentence case / Title Case for the selection |
 
-**Sentence case for a paragraph or selection.** Select it (`vip`, or `V` and move), press `:` and run
-
-```
-:'<,'>s/.*/\L&/ | '<,'>s/\v(^|[.!?]\s+)(\l)/\1\u\2/g
-```
-
-The first part lowercases everything; the second capitalises the first letter of each line and of each word
-following `.`, `!` or `?`. Fix proper nouns and "I" afterwards (`~` on the letter). In the replacement,
-`\u` uppercases the next character and `\L` lowercases everything after it. Use `%` in place of `'<,'>`
-for the whole file.
+All of these repeat with `.`, like the other case keys. **Sentence case** lowercases everything, then
+capitalises the first letter, the start of each paragraph and the word after `.` `!` `?`. A lone "i"
+becomes "I", and abbreviations like e.g., i.e., vs., cf. and et al. don't count as a sentence end.
+Proper nouns and acronyms (HIV, TB) need fixing afterwards (`~` on the letter, or `gUiw`).
+**Title Case** follows APA style: short articles, conjunctions and prepositions (*a, the, and, of, in,
+on, to, for, by, ...*) stay lowercase unless they're first or last on the line or come after `:`.
+Hyphenated words get both parts capitalised (Cost-Effectiveness), and words that already have a capital
+inside them (HIV, iPhone) are left alone. Text in ALL CAPS is lowercased first, so acronyms in it come
+out as Tb or Hiv and need fixing by hand. Code: `lua/plugins/case.lua`.
 
 ## Searching & replacing
 
