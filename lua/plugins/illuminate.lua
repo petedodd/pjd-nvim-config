@@ -6,4 +6,6 @@ return {
   opts = {
     providers = { "lsp", "regex" },
   },
+  -- illuminate exposes configure(), not setup(), so lazy's default `opts` handling fails without this.
+  config = function(_, opts) require("illuminate").configure(opts) end,
 }

@@ -24,6 +24,9 @@ return {
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     opts = function(_, opts)
+      -- Mason installs stan-language-server with npm; skip it (rather than error at every start-up)
+      -- on machines without Node.js.
+      if vim.fn.executable "npm" == 0 then return end
       opts.ensure_installed = require("astrocore").list_insert_unique(opts.ensure_installed, { "stan-language-server" })
     end,
   },
