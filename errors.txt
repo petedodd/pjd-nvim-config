@@ -1,0 +1,17 @@
+CACHYOS NVIM ERRORS
+
+ERROR 1
+
+Failed to run `config` for vim-illuminate
+
+...local/share/nvim/lazy/lazy.nvim/lua/lazy/core/loader.lua:387: attempt to call field 'setup' (a nil value)
+
+# stacktrace:
+  - lua/lazy_setup.lua:1
+  - init.lua:26
+
+
+ERROR 2
+
+stan-language-server: failed to ins...  
+
