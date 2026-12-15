@@ -59,4 +59,16 @@ return {
     },
     search = { pattern = [[\b(KEYWORDS)\b]] },
   },
+  config = function(_, opts)
+    require("todo-comments").setup(opts)
+    -- comments_only stays on for code, but prose filetypes have no comments, so treat every
+    -- position there as one (covers highlighting and ]T / [T jumps)
+    local prose = { markdown = true, text = true, quarto = true, rmd = true }
+    local hl = require "todo-comments.highlight"
+    local is_comment = hl.is_comment
+    hl.is_comment = function(buf, row, col)
+      if prose[vim.bo[buf].filetype] then return true end
+      return is_comment(buf, row, col)
+    end
+  end,
 }
