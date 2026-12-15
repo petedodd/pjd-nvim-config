@@ -70,5 +70,33 @@ return {
       if prose[vim.bo[buf].filetype] then return true end
       return is_comment(buf, row, col)
     end
+
+    -- the plugin colours only the first keyword on a line; colour any later ones too
+    -- (e.g. "TODO = x; NOTE = y; FIXME = z" in prose)
+    local Config = require "todo-comments.config"
+    local highlight = hl.highlight
+    hl.highlight = function(buf, first, last, ...)
+      highlight(buf, first, last, ...)
+      if not vim.api.nvim_buf_is_valid(buf) then return end
+      local re = [[\v\C<(]] .. table.concat(vim.tbl_keys(Config.keywords), "|") .. [[)%(>|:)]]
+      for l, line in ipairs(vim.api.nvim_buf_get_lines(buf, first, last + 1, false)) do
+        local lnum = first + l - 1
+        local _, _, e = unpack(vim.fn.matchstrpos(line, re)) -- skip the first hit (plugin's own)
+        while e >= 0 do
+          local m = vim.fn.matchlist(line, re, e)
+          if #m < 2 or m[2] == "" then break end
+          local s = vim.fn.match(line, re, e)
+          e = s + #m[2]
+          local kw = Config.keywords[m[2]]
+          if kw and (not Config.options.highlight.comments_only or hl.is_comment(buf, lnum, s)) then
+            pcall(vim.api.nvim_buf_set_extmark, buf, Config.ns, lnum, s, {
+              end_col = e,
+              hl_group = "TodoFg" .. kw,
+              priority = 500,
+            })
+          end
+        end
+      end
+    end
   end,
 }
