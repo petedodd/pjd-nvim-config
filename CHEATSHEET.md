@@ -755,6 +755,19 @@ matter (title, author, `geometry`, ...) is honoured. Config in `lua/plugins/mark
 | `,ed` | Export to Word (`.docx`) |
 | `,eo` | Open the last exported file in the default app |
 
+## Links
+
+Same key as Org's open-at-point (also in Quarto / R Markdown). Config in `lua/md_links.lua`.
+
+| Key | Action |
+|---|---|
+| `<Leader>oo` | Open the link under the cursor: `[text](target)`, images, `[text][ref]`, `[[wiki page]]`, `<url>` or a bare `https://` / `www.` URL |
+
+- URLs open in the browser (mail links in the mail client).
+- `#heading` jumps to that heading in the file (GitHub-style slug or the plain heading text); `''` jumps back.
+- File paths are relative to the current file. Text files open in nvim (created if missing); `file.md#heading` also jumps to the heading. PDFs, images, Office files and HTML open in the default app.
+- A target containing spaces needs angle brackets: `[x](<my file.md>)`.
+
 # LaTeX (VimTeX)
 
 Stack: **VimTeX** (compile with `latexmk`, view, motions, completion), LuaSnip snippets (`luasnippets/tex.lua`),
