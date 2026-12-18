@@ -25,6 +25,23 @@ return {
         vim.g.vimtex_view_general_viewer = "okular"
         vim.g.vimtex_view_general_options = "--unique file:@pdf\\#src:@line@tex"
       end
+      -- With cmdheight=0, VimTeX's async "Compilation completed" echo becomes a hit-enter prompt, and
+      -- on nvim 0.13 that prompt arriving mid-typeahead (e.g. right after ,ll) trips an assertion in
+      -- input_cmdatom.c and crashes nvim. Silence the echoes and report via vim.notify instead.
+      vim.g.vimtex_compiler_silent = 1
+      local grp = vim.api.nvim_create_augroup("vimtex_notify", { clear = true })
+      for event, spec in pairs {
+        VimtexEventCompileStarted = { "Compiler started", vim.log.levels.INFO },
+        VimtexEventCompileSuccess = { "Compilation completed", vim.log.levels.INFO },
+        VimtexEventCompileFailed = { "Compilation failed", vim.log.levels.ERROR },
+        VimtexEventCompileStopped = { "Compiler stopped", vim.log.levels.INFO },
+      } do
+        vim.api.nvim_create_autocmd("User", {
+          pattern = event,
+          group = grp,
+          callback = function() vim.schedule(function() vim.notify(spec[1], spec[2], { title = "VimTeX" }) end) end,
+        })
+      end
       vim.g.vimtex_quickfix_open_on_warning = 0 -- only pop the quickfix list for errors
       vim.g.vimtex_quickfix_ignore_filters = {
         "Underfull",
