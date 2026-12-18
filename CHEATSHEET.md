@@ -20,6 +20,42 @@ header-includes: |
 
 See also [AstroNvim shortcut list](https://docs.astronvim.com/mappings/) 
 
+# Prerequisites (new machine)
+
+Install with `git clone git@github.com:petedodd/nvim-config.git ~/.config/nvim`, then start `nvim`: lazy.nvim
+installs the plugins and Mason installs the language servers, formatters and debuggers (lua-ls,
+r-languageserver, basedpyright, ruff, debugpy, clangd, fortls, rust-analyzer, ...). Mason and Treesitter
+need the **core** tools below on the system first; the rest are only needed for the features they serve.
+`:checkhealth` reports anything missing; `:Mason` shows what installed.
+
+| Tool | Needed for | macOS (Homebrew) | Ubuntu/Debian (`apt install`) | Arch/CachyOS (`pacman -S`) |
+|---|---|---|---|---|
+| Neovim (recent) | everything | `brew install neovim` | `sudo snap install nvim --classic` | `neovim` |
+| git, curl, unzip, C compiler, make | lazy.nvim, Mason, Treesitter parsers | `xcode-select --install` | `git curl unzip build-essential` | `git curl unzip base-devel` |
+| Node.js + npm | **core**: Copilot, stan-language-server and other npm-based Mason packages | `brew install node` | `nodejs npm` | `nodejs npm` |
+| Python 3 (with venv, pip) | **core**: Mason's Python tools, debugpy, Python REPL | `brew install python` | `python3 python3-venv python3-pip` | `python python-pip` |
+| ripgrep, fd | `<Leader>fw`, `<Leader>ff` | `brew install ripgrep fd` | `ripgrep fd-find` | `ripgrep fd` |
+| A Nerd Font | icons | see note 1 | see note 1 | see note 1 |
+| lazygit | `<Leader>gg` | `brew install lazygit` | `lazygit` (24.04+) | `lazygit` |
+| R | R.nvim, R language server | CRAN installer (cran.r-project.org) | `r-base r-base-dev` | `r` |
+| Julia | Julia pack and REPL | `brew install juliaup` | juliaup, note 2 | `juliaup` (AUR) |
+| Rust (cargo) | Rust pack | `brew install rustup`, then `rustup-init` | rustup, note 2 | `rustup` |
+| CMake | CMake pack | `brew install cmake` | `cmake` | `cmake` |
+| gfortran | Fortran | `brew install gcc` | `gfortran` | `gcc-fortran` |
+| TeX Live (`latexmk`) | VimTeX | `brew install --cask mactex` | `texlive-full` | `texlive` |
+| PDF viewer | VimTeX view / SyncTeX | `brew install --cask skim` | `zathura` | `zathura-pdf-mupdf` |
+| pandoc | Markdown export, Org export | `brew install pandoc` | `pandoc` | `pandoc` |
+| gnuplot, Octave | REPL keys (optional) | `brew install gnuplot octave` | `gnuplot octave` | `gnuplot octave` |
+
+1. **Nerd Font:** macOS `brew install --cask font-jetbrains-mono-nerd-font`; Ubuntu: download a font from
+   nerdfonts.com and unzip it into `~/.local/share/fonts`, then `fc-cache -f`; Arch `pacman -S ttf-jetbrains-mono-nerd`. Then select it in the terminal.
+2. **Julia / Rust on Ubuntu:** the apt versions are old; use the official installers
+   `curl -fsSL https://install.julialang.org | sh` and `curl https://sh.rustup.rs -sSf | sh`.
+3. **R packages:** in R, `install.packages(c("languageserver", "lintr", "styler"))`.
+4. **Python projects:** see the venv note under *Python*.
+5. **Copilot:** a one-off `:Copilot auth` (needs a GitHub account with Copilot access).
+6. **Smaller TeX on Ubuntu:** `texlive-latex-extra latexmk` instead of `texlive-full`.
+
 # Essentials
 
 | Key | Action |
