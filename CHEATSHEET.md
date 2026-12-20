@@ -514,7 +514,7 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,rn` | Names: `names(x)` / `dir(x)` / `propertynames(x)` | yes | yes |
 | `,rt` | Structure/type: `str(x)` / `type(x)` / `typeof(x)` | yes | yes |
 | `,rs` | Summary: `summary(x)` / `x.describe()` (pandas) / `summary(x)` | yes | yes |
-| `,rl` | List workspace objects: `ls()` / `%whos` (IPython) / `varinfo()` | yes | yes |
+| `,rl` | List workspace objects: `ls()` / `%whos` (IPython; plain Python prints the names) / `varinfo()` | yes | yes |
 | `,ri` | Interrupt (Ctrl-C) the running command | | yes |
 | `,rR` | Restart console | | yes |
 | `,rw` | Jump into the console window (`<C-\><C-n>` then `<C-w>p` to come back) | | yes |

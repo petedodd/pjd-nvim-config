@@ -34,10 +34,14 @@ local inspect = {
 
 local function python_repl()
   if vim.fn.executable "ipython" == 1 then
+    vim.g.iron_python_is_ipython = true
     -- --no-autoindent: pasted code is already indented
     return { "ipython", "--no-autoindent", "--no-confirm-exit" }
   end
-  return { vim.fn.executable "python3" == 1 and "python3" or "python" }
+  vim.g.iron_python_is_ipython = false
+  -- Python 3.13+'s new REPL auto-indents typed lines, so sent blocks get indented twice
+  -- (IndentationError); the basic REPL takes them as they are.
+  return { "env", "PYTHON_BASIC_REPL=1", vim.fn.executable "python3" == 1 and "python3" or "python" }
 end
 
 local function first_exe(cands)
@@ -187,6 +191,9 @@ return {
 
     local function word_cmd(key)
       local fmt = inspect[vim.bo.filetype][key]
+      if vim.bo.filetype == "python" and key == "l" and vim.g.iron_python_is_ipython == false then
+        fmt = "print(sorted(k for k in dir() if not k.startswith('_')))" -- %whos is IPython-only
+      end
       if not fmt then return vim.notify("No such command for " .. vim.bo.filetype, vim.log.levels.WARN) end
       send { (fmt:gsub("%%s", vim.fn.expand "<cword>")) }
     end
