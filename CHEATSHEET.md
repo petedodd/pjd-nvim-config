@@ -495,7 +495,7 @@ The console opens in a vertical split on the right. A **chunk/cell** is an Rmd/Q
 and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytext convention; Julia also accepts `##`).
 
 | Key | Action | R | Py / Jl |
-|---|---|:-:|:-:|
+|--------------------|----------------------------------------------------------------|:------:|:------:|
 | `,rf` | Start console (cursor stays in script) | yes | yes |
 | `,rF` | Start console in a horizontal split | | yes |
 | `,rq` | Quit console | yes | yes |
@@ -564,7 +564,7 @@ Stack: **R.nvim** (console, object browser, help) + `r_language_server` (complet
 Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 
 | Key | Action |
-|---|---|
+|-------------------------|---------------------------------------------------------------------------|
 | `,rf` | Start R console |
 | `,rq` | Quit R (no save) |
 | `,l` | Send current line to R (stay on line) |
