@@ -123,6 +123,36 @@ return {
       if move then goto_next_nonblank(row + 1) end
     end
 
+    -- Like R.nvim's line send (RStudio Ctrl+Enter): send the whole statement under the cursor
+    -- (a `for`/`def`/`if` block, a call spread over several lines), found with treesitter by
+    -- walking up until the parent is the file or a block. Falls back to the single line.
+    local roots = { module = true, source_file = true, program = true, chunk = true, block = true }
+    local function send_statement(move)
+      local row = vim.fn.line "."
+      local last = vim.api.nvim_buf_line_count(0)
+      while row < last and blank(row) do
+        row = row + 1
+      end
+      local s, e = row, row
+      local ok, parser = pcall(vim.treesitter.get_parser, 0)
+      if ok and parser then
+        parser:parse()
+        local col = (vim.fn.getline(row):find "%S" or 1) - 1
+        local node = vim.treesitter.get_node { bufnr = 0, pos = { row - 1, col } }
+        while node and not roots[node:type()] do
+          local parent = node:parent()
+          if not parent or roots[parent:type()] then
+            local sr, _, er, ec = node:range()
+            s, e = sr + 1, (ec == 0 and er > sr) and er or er + 1
+            break
+          end
+          node = parent
+        end
+      end
+      send(lines(s, e))
+      if move then goto_next_nonblank(e + 1) end
+    end
+
     local function send_paragraph(move)
       local row, last = vim.fn.line ".", vim.api.nvim_buf_line_count(0)
       if blank(row) then return end
@@ -161,9 +191,18 @@ return {
       send { (fmt:gsub("%%s", vim.fn.expand "<cword>")) }
     end
 
+    -- Keep the cursor (and insert mode) in the script. repl_for already returns to the script
+    -- window, but restore explicitly in case the terminal or its autocmds moved anything.
     local function start_repl()
-      vim.cmd "IronRepl"
-      vim.cmd.wincmd "p" -- keep the cursor in the script
+      local win, pos = vim.api.nvim_get_current_win(), vim.api.nvim_win_get_cursor(0)
+      local insert = vim.api.nvim_get_mode().mode:sub(1, 1) == "i"
+      iron.repl_for(vim.bo.filetype)
+      vim.schedule(function()
+        if not vim.api.nvim_win_is_valid(win) then return end
+        vim.api.nvim_set_current_win(win)
+        pcall(vim.api.nvim_win_set_cursor, win, pos)
+        if insert then vim.cmd "startinsert" else vim.cmd "stopinsert" end
+      end)
     end
 
     local function set_keymaps(args)
@@ -201,7 +240,8 @@ return {
       if cmds.l then map("n", "rl", function() word_cmd "l" end, "List workspace variables") end
 
       -- RStudio-style Ctrl+Enter (as in R buffers): start the REPL if none is running (,rf),
-      -- otherwise send line / selection and move down (,d / ,sd). Alt+Enter: paragraph (,pd).
+      -- otherwise send the statement under the cursor (whole block, like R) / selection and move
+      -- down. Alt+Enter: paragraph (,pd). ,d still sends exactly one line.
       local function running()
         local meta = require("iron.state").get_repl(vim.bo.filetype)
         return meta and meta.job and vim.fn.jobwait({ meta.job }, 0)[1] == -1
@@ -216,8 +256,8 @@ return {
       vim.keymap.set(
         { "n", "i" },
         "<C-CR>",
-        or_start(function() send_line(true) end),
-        vim.tbl_extend("force", o, { desc = "Start REPL / send line, move down" })
+        or_start(function() send_statement(true) end),
+        vim.tbl_extend("force", o, { desc = "Start REPL / send statement, move down" })
       )
       vim.keymap.set("x", "<C-CR>", or_start(function()
         iron.visual_send()

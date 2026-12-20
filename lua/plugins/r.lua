@@ -147,7 +147,29 @@ return {
       callback = function(args)
         local function r_down(fn)
           return function()
-            if (vim.g.R_Nvim_status or 0) < 5 then return require("r.run").start_R "R" end
+            if (vim.g.R_Nvim_status or 0) < 5 then
+              -- R.nvim returns to the script but leaves insert mode: restore window, cursor and mode
+              local win, pos = vim.api.nvim_get_current_win(), vim.api.nvim_win_get_cursor(0)
+              local insert = vim.api.nvim_get_mode().mode:sub(1, 1) == "i"
+              require("r.run").start_R "R"
+              -- the console opens from a timer (R_Nvim_status 6 once its window exists)
+              local tries = 0
+              local timer = assert(vim.uv.new_timer())
+              timer:start(20, 20, vim.schedule_wrap(function()
+                tries = tries + 1
+                if (vim.g.R_Nvim_status or 0) < 6 and tries < 250 then return end
+                timer:stop()
+                timer:close()
+                -- after R.nvim's own `stopinsert` has taken effect
+                vim.defer_fn(function()
+                  if not vim.api.nvim_win_is_valid(win) then return end
+                  vim.api.nvim_set_current_win(win)
+                  pcall(vim.api.nvim_win_set_cursor, win, pos)
+                  if insert then vim.cmd "startinsert" end
+                end, 50)
+              end))
+              return
+            end
             fn()
           end
         end

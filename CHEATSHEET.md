@@ -503,8 +503,8 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,d` | Send current line, move down | yes | yes |
 | `,ss` / `,sd` (visual) | Send selection / and move down | yes | yes |
 | `,pp` / `,pd` | Send paragraph / and jump to next | yes | yes |
-| `Ctrl+Enter` | Start console if none running, else send line (visual: selection) and move down; works in insert mode too | yes | yes |
-| `Alt+Enter` | Start console if none running, else send paragraph and jump to next | yes | yes |
+| `Ctrl+Enter` | **One statement.** No console yet: start one (cursor and mode stay in the script). Else send the statement under the cursor and move to the next: on a `def`/`for`/`if` line the whole block, on a line inside a body just that line, on any line of a multi-line call the whole call (visual: the selection). Works in insert mode | yes | yes |
+| `Alt+Enter` | **One paragraph.** Like Ctrl+Enter, but sends everything up to the next blank line (several statements at once) | yes | yes |
 | `,fc` / `,fd` | Send enclosing function (Py: top-level `def`/`class`) / and move past it | yes | yes |
 | `,aa` | Send whole file | yes | yes |
 | `,cc` / `,cd` | Send current chunk/cell / and move to next | yes | yes |
@@ -520,7 +520,9 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,rw` | Jump into the console window (`<C-\><C-n>` then `<C-w>p` to come back) | | yes |
 | `<M-r>` (Option+r) | Toggle between script and console; reopens a hidden console. Works from insert and terminal mode; in other files it finds any terminal or opens one | yes | yes |
 
-*Ctrl+Enter needs Ghostty's default `toggle_fullscreen` on that key removed: `keybind = ctrl+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`). Fullscreen is still on F11.*
+*Which send key? `Ctrl+Enter` = the statement/expression under the cursor (a block if the cursor is on its first line); `Alt+Enter` = the blank-line-delimited paragraph; `,fc` = the whole enclosing function from anywhere inside it; `,d` = exactly one line, never more.*
+
+*Ctrl+Enter needs Ghostty's default `toggle_fullscreen` on that key removed: `keybind = ctrl+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`).*
 
 **MATLAB, Stata, gnuplot** use the same keys as the Py / Jl column, with these differences:
 
@@ -568,8 +570,8 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 | `,ss` (visual) | Send selection to R |
 | `,pp` | Send paragraph to R (stay put) |
 | `,pd` | Send paragraph to R, jump to start of next paragraph (press repeatedly to step through a script) |
-| `Ctrl+Enter` | RStudio-style: start R if not running, else send line (visual: selection) and move down; also in insert mode |
-| `Alt+Enter` | Start R if not running, else send paragraph and jump to next |
+| `Ctrl+Enter` | **One expression** (RStudio-style). R not running: start it (cursor and mode stay in the script). Else send the expression under the cursor and move to the next: on `f <- function(...) {` or `for (...) {` the whole thing, on a line inside `{ }` just that line, on any line of a multi-line call/pipe the whole call (visual: the selection). Works in insert mode |
+| `Alt+Enter` | **One paragraph.** Like Ctrl+Enter, but sends everything up to the next blank line (several expressions at once) |
 | `,fc` | Send the function the cursor is inside (stay put) |
 | `,fd` | Send the function the cursor is inside, jump to first line after it |
 | `,fa` | Send all top-level functions in the file |
@@ -589,7 +591,9 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 
 Run `:RMapsDesc` inside an R buffer for the full list.
 
-*Ctrl+Enter needs Ghostty's default `toggle_fullscreen` on that key removed: `keybind = ctrl+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`). Fullscreen is still on F11.*
+*Which send key? `Ctrl+Enter` = the statement/expression under the cursor (a block if the cursor is on its first line); `Alt+Enter` = the blank-line-delimited paragraph; `,fc` = the whole enclosing function from anywhere inside it; `,l` / `,d` = the same as Ctrl+Enter in R (R.nvim also sends the whole expression), without starting R.*
+
+*Ctrl+Enter needs Ghostty's default `toggle_fullscreen` on that key removed: `keybind = ctrl+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`).*
 
 ## Linting (lintr)
 
