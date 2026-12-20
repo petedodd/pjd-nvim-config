@@ -8,7 +8,30 @@ return {
   "R-nvim/R.nvim",
   lazy = false, -- R.nvim manages its own filetype-based activation
   config = function()
-    require("r").setup {}
+    require("r").setup {
+      -- highlight roxygen comments; complete @tags, Rd keywords, and R code inside @examples
+      roxygen_hl = true,
+    }
+
+    -- Roxygen (ESS-style): ,xr inserts a skeleton for the function at the cursor, or adds missing
+    -- @param lines to its existing block (lua/r_roxygen.lua). <CR>/o/O on a #' line continue
+    -- the block. Tag snippets live in luasnippets/r.lua.
+    vim.api.nvim_create_user_command(
+      "RRoxygen",
+      function() require("r_roxygen").insert_or_update() end,
+      { desc = "Insert/update roxygen block for the R function at the cursor" }
+    )
+    vim.api.nvim_create_autocmd("FileType", {
+      pattern = { "r", "rmd", "quarto" },
+      desc = "Roxygen keymap and #' continuation",
+      callback = function(args)
+        vim.keymap.set("n", "<LocalLeader>xr", "<Cmd>RRoxygen<CR>", {
+          buffer = args.buf,
+          desc = "Roxygen: insert/update block for function",
+        })
+        require("r_roxygen").continue_comments(args.buf)
+      end,
+    })
     -- Emacs/ESS-style whole-line comments ("## ") instead of Neovim's R default ("# ").
     -- Runs after ftplugin/r.vim so it wins; re-fires on every new R buffer.
     vim.api.nvim_create_autocmd("FileType", {

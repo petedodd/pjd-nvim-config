@@ -676,6 +676,21 @@ Configured (`lua/plugins/r.lua`) to use Emacs/ESS-style `##` instead of Neovim's
 | `gco` / `gcO` | Insert a new commented line below / above |
 | `<C-;>` / `gcA` | Emacs-style end-of-line comment (single `#`, ESS convention); jumps into an existing one; works in insert mode too |
 
+## Roxygen (package documentation)
+
+Like ESS's `C-c C-o C-o`. Code: `lua/r_roxygen.lua`, snippets: `luasnippets/r.lua`.
+
+| Key | Action |
+|------------------|--------------------------------------------------------------|
+| `,xr` / `:RRoxygen` | Cursor anywhere in a function (or on its block). **No block yet:** insert `Title`, one `@param` per argument, `@return`, `@export`; `Title` is selected, so type to replace it. **Block exists:** add `@param` for each undocumented argument, in argument order; nothing else is changed, and `@param`s for arguments that no longer exist are only reported. Also works in Rmd/Quarto R chunks |
+| `Enter` / `o` / `O` on a `#'` line | New line starts with `#' ` (only roxygen lines; `##` comments don't continue) |
+| `#' par` or `#' @par` + completion | Tag snippets (only right after `#' `): `param`, `returns`, `return`, `export`, `noRd`, `keywords`, `examples`, `examplesIf`, `inheritParams`, `inheritDotParams`, `importFrom`, `import`, `family`, `seealso`, `rdname`, `describeIn`, `title`, `description`, `details`, `section`, `references`, `aliases`, `name`, `format`, `source`, `md`. `Tab` jumps between fields |
+| `link` / `item` on a `#'` line | `[fun()]` link / `\item{name}{description}` |
+| `rox` (start of a line) | Whole documented function: block + `name <- function(x) {}`, the `@param` name kept in step with the argument |
+| `roxdata` / `roxpkg` | Documented dataset (`@format` + `\describe{}` + `@source`) / package doc page (`"_PACKAGE"`, for `R/<pkg>-package.R`) |
+
+Roxygen comments are highlighted, and inside them the language server completes `@tags`, Rd keywords and R code in `@examples` (R.nvim's `roxygen_hl`). R.nvim's own `:ROxygenize` also still exists, but it only inserts a block and does nothing if one is already there.
+
 # Compiled languages (C/C++, Fortran, Rust)
 
 AstroCommunity packs `cpp`, `cmake` and `rust` (`lua/community.lua`), plus local Fortran and gdb setup in
