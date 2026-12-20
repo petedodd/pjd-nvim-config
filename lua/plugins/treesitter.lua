@@ -29,6 +29,19 @@ return {
       "matlab", -- Stata has no treesitter parser; it uses the runtime's syntax/stata.vim
       -- add more arguments for adding more treesitter parsers
     })
+    -- latex is the one parser here that must be generated from grammar.js, so it needs a working
+    -- tree-sitter CLI. Mason's prebuilt binary needs glibc 2.39, which older HPC systems (e.g.
+    -- Stanage, RHEL 8) lack; there, skip latex instead of erroring at every startup. Only probe
+    -- when the parser is not yet installed, so normal startups spawn nothing.
+    if #vim.api.nvim_get_runtime_file("parser/latex.so", false) == 0 then
+      local ok = pcall(function()
+        local r = vim.system({ "tree-sitter", "--version" }):wait()
+        assert(r.code == 0)
+      end)
+      if not ok then
+        opts.ensure_installed = vim.tbl_filter(function(p) return p ~= "latex" end, opts.ensure_installed)
+      end
+    end
   end,
   init = function()
     -- nvim-treesitter (master) markdown injections break code fences on nvim 0.12; use the runtime's own query.
