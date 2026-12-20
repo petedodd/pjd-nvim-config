@@ -52,7 +52,14 @@ local function first_exe(cands)
 end
 
 local function matlab_repl()
-  return first_exe { { "matlab", "-nodesktop", "-nosplash" }, { "octave", "--no-gui", "--quiet" } }
+  -- Octave saves `octave-workspace` in the current folder when it is killed (e.g. quitting Neovim
+  -- with the console open); turn that off, then stay interactive (--persist).
+  local no_dump = "crash_dumps_octave_core(false); sighup_dumps_octave_core(false);"
+    .. " sigterm_dumps_octave_core(false); sigquit_dumps_octave_core(false);"
+  return first_exe {
+    { "matlab", "-nodesktop", "-nosplash" },
+    { "octave", "--no-gui", "--quiet", "--persist", "--eval", no_dump },
+  }
 end
 
 local function stata_repl()
