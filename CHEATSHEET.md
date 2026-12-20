@@ -497,6 +497,7 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | Key | Action | R | Py / Jl |
 |---|---|:-:|:-:|
 | `,rf` | Start console (cursor stays in script) | yes | yes |
+| `,rF` | Start console in a horizontal split | | yes |
 | `,rq` | Quit console | yes | yes |
 | `,rr` | Clear console | yes | yes |
 | `,l` | Send current line (stay) | yes | yes |
@@ -504,6 +505,7 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,ss` / `,sd` (visual) | Send selection / and move down | yes | yes |
 | `,pp` / `,pd` | Send paragraph / and jump to next | yes | yes |
 | `Ctrl+Enter` | **One statement.** No console yet: start one (cursor and mode stay in the script). Else send the statement under the cursor and move to the next: on a `def`/`for`/`if` line the whole block, on a line inside a body just that line, on any line of a multi-line call the whole call (visual: the selection). Works in insert mode | yes | yes |
+| `Ctrl+Shift+Enter` | Same as Ctrl+Enter, but a newly started console opens in a **horizontal split** below the script (for narrow windows). Py / Jl: also `,rF` | yes | yes |
 | `Alt+Enter` | **One paragraph.** Like Ctrl+Enter, but sends everything up to the next blank line (several statements at once) | yes | yes |
 | `,fc` / `,fd` | Send enclosing function (Py: top-level `def`/`class`) / and move past it | yes | yes |
 | `,aa` | Send whole file | yes | yes |
@@ -522,7 +524,7 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 
 *Which send key? `Ctrl+Enter` = the statement/expression under the cursor (a block if the cursor is on its first line); `Alt+Enter` = the blank-line-delimited paragraph; `,fc` = the whole enclosing function from anywhere inside it; `,d` = exactly one line, never more.*
 
-*Ctrl+Enter needs Ghostty's default `toggle_fullscreen` on that key removed: `keybind = ctrl+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`).*
+*Ctrl+Enter and Ctrl+Shift+Enter need Ghostty's defaults on those keys (`toggle_fullscreen`, `toggle_split_zoom`) removed: `keybind = ctrl+enter=unbind` and `keybind = ctrl+shift+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`).*
 
 **MATLAB, Stata, gnuplot** use the same keys as the Py / Jl column, with these differences:
 
@@ -571,6 +573,7 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 | `,pp` | Send paragraph to R (stay put) |
 | `,pd` | Send paragraph to R, jump to start of next paragraph (press repeatedly to step through a script) |
 | `Ctrl+Enter` | **One expression** (RStudio-style). R not running: start it (cursor and mode stay in the script). Else send the expression under the cursor and move to the next: on `f <- function(...) {` or `for (...) {` the whole thing, on a line inside `{ }` just that line, on any line of a multi-line call/pipe the whole call (visual: the selection). Works in insert mode |
+| `Ctrl+Shift+Enter` | Same as Ctrl+Enter, but a newly started R console opens in a **horizontal split** below the script (for narrow windows; Ctrl+Enter already does this when the window is under 162 columns) |
 | `Alt+Enter` | **One paragraph.** Like Ctrl+Enter, but sends everything up to the next blank line (several expressions at once) |
 | `,fc` | Send the function the cursor is inside (stay put) |
 | `,fd` | Send the function the cursor is inside, jump to first line after it |
@@ -593,7 +596,7 @@ Run `:RMapsDesc` inside an R buffer for the full list.
 
 *Which send key? `Ctrl+Enter` = the statement/expression under the cursor (a block if the cursor is on its first line); `Alt+Enter` = the blank-line-delimited paragraph; `,fc` = the whole enclosing function from anywhere inside it; `,l` / `,d` = the same as Ctrl+Enter in R (R.nvim also sends the whole expression), without starting R.*
 
-*Ctrl+Enter needs Ghostty's default `toggle_fullscreen` on that key removed: `keybind = ctrl+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`).*
+*Ctrl+Enter and Ctrl+Shift+Enter need Ghostty's defaults on those keys (`toggle_fullscreen`, `toggle_split_zoom`) removed: `keybind = ctrl+enter=unbind` and `keybind = ctrl+shift+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`).*
 
 ## Linting (lintr)
 

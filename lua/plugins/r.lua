@@ -140,14 +140,19 @@ return {
 
     -- RStudio-style Ctrl+Enter: starts R if it is not running (,rf), otherwise sends the line and
     -- moves down (,d) or sends the selection (,sd). Alt+Enter sends the paragraph (,pd).
-    -- Needs `keybind = ctrl+enter=unbind` in Ghostty (its default is toggle_fullscreen).
+    -- Ctrl+Shift+Enter is the same, but a new console opens in a horizontal split (narrow windows).
+    -- Needs `keybind = ctrl+enter=unbind` and `keybind = ctrl+shift+enter=unbind` in Ghostty.
     vim.api.nvim_create_autocmd("FileType", {
       pattern = { "r", "rmd", "quarto", "rnoweb" },
       desc = "Ctrl/Alt+Enter send keys",
       callback = function(args)
-        local function r_down(fn)
+        local function r_down(fn, horizontal)
           return function()
             if (vim.g.R_Nvim_status or 0) < 5 then
+              -- R.nvim splits vertically only when rconsole_width fits; 0 forces a horizontal split
+              local cfg = require("r.config").get_config()
+              local width = cfg.rconsole_width
+              if horizontal then cfg.rconsole_width = 0 end
               -- R.nvim returns to the script but leaves insert mode: restore window, cursor and mode
               local win, pos = vim.api.nvim_get_current_win(), vim.api.nvim_win_get_cursor(0)
               local insert = vim.api.nvim_get_mode().mode:sub(1, 1) == "i"
@@ -160,6 +165,7 @@ return {
                 if (vim.g.R_Nvim_status or 0) < 6 and tries < 250 then return end
                 timer:stop()
                 timer:close()
+                cfg.rconsole_width = width
                 -- after R.nvim's own `stopinsert` has taken effect
                 vim.defer_fn(function()
                   if not vim.api.nvim_win_is_valid(win) then return end
@@ -185,6 +191,18 @@ return {
           "<C-CR>",
           r_down(function() require("r.send").selection(true) end),
           vim.tbl_extend("force", o, { desc = "Start R / send selection, move down" })
+        )
+        vim.keymap.set(
+          { "n", "i" },
+          "<C-S-CR>",
+          r_down(function() require("r.send").line "move" end, true),
+          vim.tbl_extend("force", o, { desc = "Start R (horizontal split) / send line, move down" })
+        )
+        vim.keymap.set(
+          "x",
+          "<C-S-CR>",
+          r_down(function() require("r.send").selection(true) end, true),
+          vim.tbl_extend("force", o, { desc = "Start R (horizontal split) / send selection, move down" })
         )
         vim.keymap.set(
           { "n", "i" },

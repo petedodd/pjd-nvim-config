@@ -200,10 +200,17 @@ return {
 
     -- Keep the cursor (and insert mode) in the script. repl_for already returns to the script
     -- window, but restore explicitly in case the terminal or its autocmds moved anything.
-    local function start_repl()
+    -- horizontal: open this console in a horizontal split (Ctrl+Shift+Enter) instead of the
+    -- default vertical one, for narrow windows.
+    local function start_repl(horizontal)
       local win, pos = vim.api.nvim_get_current_win(), vim.api.nvim_win_get_cursor(0)
       local insert = vim.api.nvim_get_mode().mode:sub(1, 1) == "i"
-      iron.repl_for(vim.bo.filetype)
+      local state = require "iron.state"
+      local open_cmd = state.repl_open_cmd
+      if horizontal == true then state.repl_open_cmd = require("iron.view").split.botright(0.35) end
+      local ok, err = pcall(iron.repl_for, vim.bo.filetype)
+      state.repl_open_cmd = open_cmd
+      if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
       vim.schedule(function()
         if not vim.api.nvim_win_is_valid(win) then return end
         vim.api.nvim_set_current_win(win)
@@ -216,7 +223,8 @@ return {
       local function map(mode, lhs, rhs, desc)
         vim.keymap.set(mode, "<LocalLeader>" .. lhs, rhs, { buffer = args.buf, desc = desc })
       end
-      map("n", "rf", start_repl, "Start REPL")
+      map("n", "rf", function() start_repl() end, "Start REPL")
+      map("n", "rF", function() start_repl(true) end, "Start REPL in a horizontal split")
       map("n", "rq", function() iron.close_repl(vim.bo.filetype) end, "Quit REPL")
       map("n", "rR", "<Cmd>IronRestart<CR>", "Restart REPL")
       map("n", "rw", "<Cmd>IronFocus<CR>", "Focus REPL window")
@@ -253,9 +261,9 @@ return {
         local meta = require("iron.state").get_repl(vim.bo.filetype)
         return meta and meta.job and vim.fn.jobwait({ meta.job }, 0)[1] == -1
       end
-      local function or_start(fn)
+      local function or_start(fn, horizontal)
         return function()
-          if not running() then return start_repl() end
+          if not running() then return start_repl(horizontal) end
           fn()
         end
       end
@@ -270,6 +278,17 @@ return {
         iron.visual_send()
         goto_next_nonblank(vim.fn.line "'>" + 1)
       end), vim.tbl_extend("force", o, { desc = "Start REPL / send selection, move down" }))
+      -- Ctrl+Shift+Enter: the same, but a new console opens in a horizontal split
+      vim.keymap.set(
+        { "n", "i" },
+        "<C-S-CR>",
+        or_start(function() send_statement(true) end, true),
+        vim.tbl_extend("force", o, { desc = "Start REPL (horizontal split) / send statement, move down" })
+      )
+      vim.keymap.set("x", "<C-S-CR>", or_start(function()
+        iron.visual_send()
+        goto_next_nonblank(vim.fn.line "'>" + 1)
+      end, true), vim.tbl_extend("force", o, { desc = "Start REPL (horizontal split) / send selection, move down" }))
       vim.keymap.set(
         { "n", "i" },
         "<M-CR>",
