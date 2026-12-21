@@ -33,10 +33,13 @@ local inspect = {
 }
 
 local function python_repl()
-  if vim.fn.executable "ipython" == 1 then
-    vim.g.iron_python_is_ipython = true
-    -- --no-autoindent: pasted code is already indented
-    return { "ipython", "--no-autoindent", "--no-confirm-exit" }
+  -- Debian/Ubuntu's python3-ipython only installs `ipython3`; a venv's `ipython` comes first on PATH
+  for _, exe in ipairs { "ipython", "ipython3" } do
+    if vim.fn.executable(exe) == 1 then
+      vim.g.iron_python_is_ipython = true
+      -- --no-autoindent: pasted code is already indented
+      return { exe, "--no-autoindent", "--no-confirm-exit" }
+    end
   end
   vim.g.iron_python_is_ipython = false
   -- Python 3.13+'s new REPL auto-indents typed lines, so sent blocks get indented twice

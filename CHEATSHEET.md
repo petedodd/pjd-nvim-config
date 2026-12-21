@@ -56,6 +56,23 @@ need the **core** tools below on the system first; the rest are only needed for 
 5. **Copilot:** a one-off `:Copilot auth` (needs a GitHub account with Copilot access).
 6. **Smaller TeX on Ubuntu:** `texlive-latex-extra latexmk` instead of `texlive-full`.
 
+## Ghostty key clashes
+
+Several keys used here are taken by Ghostty's defaults before Neovim sees them. The fixes go in
+`~/.config/ghostty/config.ghostty` (outside this repo); reload with `Ctrl+Shift+,` (Linux) or open a new window.
+`ghostty +list-keybinds` lists Ghostty's bindings (add `--default` for the built-in ones).
+
+| Key | Ghostty default | Used here for | Fix in Ghostty config |
+|---|---|---|---|
+| `Ctrl+Enter` | Linux: fullscreen | Start console / send statement | `keybind = ctrl+enter=unbind` (fullscreen stays on F11) |
+| `Ctrl+Shift+Enter` | Linux: zoom split | Same, console in a horizontal split | `keybind = ctrl+shift+enter=unbind` |
+| `Alt+1` .. `Alt+9` | Linux: go to Ghostty tab | `<M-1>` .. `<M-9>`: jump to buffer tab | `keybind = alt+1=unbind` ... `alt+9=unbind`; or use `<Leader>bb` / `]b` |
+| `Option+...` | macOS: types special characters | all `<M-...>` keys | `macos-option-as-alt = left` (right Option still types é, ©, ...) |
+| `Option+3` | (then) Alt+3, so UK `#` is lost | - | `keybind = alt+3=text:\x23`; `<M-3>` then never reaches Neovim |
+
+Symptom of a clash: the key does nothing in Neovim (or Ghostty does something else), although
+`:verbose map <C-S-CR>` shows the mapping exists.
+
 # Essentials
 
 | Key | Action |
@@ -77,7 +94,7 @@ need the **core** tools below on the system first; the rest are only needed for 
 | `exit` or `<C-d>` (at shell prompt) | Kill the terminal for good (or `<C-\><C-n>` then `:bd!`) |
 | `<Leader>pm` | Open Mason installer UI |
 
-*`<M-...>` (Option) keys need the terminal to send Option as Alt/Meta. In Ghostty (`~/.config/ghostty/config.ghostty`, outside this repo) only the **left** Option does: `macos-option-as-alt = left`, so right Option still types special characters (é, ©, ...). Because that takes left Option+3 away from typing `#` on a UK keyboard, `keybind = alt+3=text:\x23` puts it back. The cost: `<M-3>` (jump to tab 3) never reaches Neovim; use `<Leader>bb` or `]b` instead. Reload with `Ctrl+Shift+,`.*
+*`<M-...>` (Option) keys need the terminal to send Option as Alt/Meta. In Ghostty (`~/.config/ghostty/config.ghostty`, outside this repo) only the **left** Option does: `macos-option-as-alt = left`, so right Option still types special characters (é, ©, ...). Because that takes left Option+3 away from typing `#` on a UK keyboard, `keybind = alt+3=text:\x23` puts it back. The cost: `<M-3>` (jump to tab 3) never reaches Neovim; use `<Leader>bb` or `]b` instead. Reload with `Ctrl+Shift+,`. On Linux, Ghostty also takes `Ctrl+Enter`, `Ctrl+Shift+Enter` and `Alt+1`..`Alt+9` by default: see "Ghostty key clashes" above.*
 
 Completion menu on the command line (`:`): it does not pop up by itself, press `<Tab>` to open it.
 
@@ -480,7 +497,7 @@ Stack: `basedpyright` (types, completion), `ruff` (lint + format + import sort, 
 
 **Setup per project:** create a venv with `ipython` and `pytest` in it (`python3 -m venv .venv && .venv/bin/pip install ipython pytest`),
 then `<Leader>lv` to select it — the LSP, debugger, test runner and REPL all pick it up. Without IPython on `PATH` the REPL
-falls back to plain `python3` (works, but no `%whos`, magics or nice tracebacks); `pipx install ipython` gives a global one.
+falls back to the system `ipython3` (Debian/Ubuntu `python3-ipython`), then to plain `python3` (works, but no `%whos`, magics or nice tracebacks); `pipx install ipython` gives a global one.
 
 | Key | Action |
 |---|---|
