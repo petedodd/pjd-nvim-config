@@ -66,7 +66,7 @@ Several keys used here are taken by Ghostty's defaults before Neovim sees them. 
 |---|---|---|---|
 | `Ctrl+Enter` | Linux: fullscreen | Start console / send statement | `keybind = ctrl+enter=unbind` (fullscreen stays on F11) |
 | `Ctrl+Shift+Enter` | Linux: zoom split | Same, console in a horizontal split | `keybind = ctrl+shift+enter=unbind` |
-| `Alt+1` .. `Alt+9` | Linux: go to Ghostty tab | `<M-1>` .. `<M-9>`: jump to buffer tab | `keybind = alt+1=unbind` ... `alt+9=unbind`; or use `<Leader>bb` / `]b` |
+| `Alt+1` .. `Alt+9` | Linux: go to Ghostty tab | `<M-1>` .. `<M-9>`: jump to buffer tab | `keybind = alt+1=unbind` and `keybind = alt+digit_1=unbind`, ... up to 9 (both names are bound) |
 | `Option+...` | macOS: types special characters | all `<M-...>` keys | `macos-option-as-alt = left` (right Option still types é, ©, ...) |
 | `Option+3` | (then) Alt+3, so UK `#` is lost | - | `keybind = alt+3=text:\x23`; `<M-3>` then never reaches Neovim |
 
