@@ -199,6 +199,9 @@ return {
               end))
               return
             end
+            -- console running but its window was closed: show it again, then send
+            local ok, term = pcall(require, "r.term.builtin")
+            if ok then require("console_show").ensure(term.get_buf_nr(), horizontal) end
             fn()
           end
         end

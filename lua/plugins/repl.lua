@@ -271,6 +271,8 @@ return {
       local function or_start(fn, horizontal)
         return function()
           if not running() then return start_repl(horizontal) end
+          -- console running but its window was closed: show it again, then send
+          require("console_show").ensure(require("iron.state").get_repl(vim.bo.filetype).bufnr, horizontal)
           fn()
         end
       end

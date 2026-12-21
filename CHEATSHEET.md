@@ -504,8 +504,8 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 | `,d` | Send current line, move down | yes | yes |
 | `,ss` / `,sd` (visual) | Send selection / and move down | yes | yes |
 | `,pp` / `,pd` | Send paragraph / and jump to next | yes | yes |
-| `Ctrl+Enter` | **One statement.** No console yet: start one (cursor and mode stay in the script). Else send the statement under the cursor and move to the next: on a `def`/`for`/`if` line the whole block, on a line inside a body just that line, on any line of a multi-line call the whole call (visual: the selection). Works in insert mode | yes | yes |
-| `Ctrl+Shift+Enter` | Same as Ctrl+Enter, but a newly started console opens in a **horizontal split** below the script (for narrow windows). Py / Jl: also `,rF` | yes | yes |
+| `Ctrl+Enter` | **One statement.** No console yet: start one (cursor and mode stay in the script). Else send the statement under the cursor and move to the next: on a `def`/`for`/`if` line the whole block, on a line inside a body just that line, on any line of a multi-line call the whole call (visual: the selection). Console running but its window closed: reopen it, then send. Works in insert mode | yes | yes |
+| `Ctrl+Shift+Enter` | Same as Ctrl+Enter, but a newly started or reopened console goes in a **horizontal split** below the script (for narrow windows). Py / Jl: also `,rF` | yes | yes |
 | `Alt+Enter` | **One paragraph.** Like Ctrl+Enter, but sends everything up to the next blank line (several statements at once) | yes | yes |
 | `,fc` / `,fd` | Send enclosing function (Py: top-level `def`/`class`) / and move past it | yes | yes |
 | `,aa` | Send whole file | yes | yes |
@@ -572,8 +572,8 @@ Local leader is `,`. Keys below apply in `.R`, `.Rmd`, `.Rnw` and Quarto files.
 | `,ss` (visual) | Send selection to R |
 | `,pp` | Send paragraph to R (stay put) |
 | `,pd` | Send paragraph to R, jump to start of next paragraph (press repeatedly to step through a script) |
-| `Ctrl+Enter` | **One expression** (RStudio-style). R not running: start it (cursor and mode stay in the script). Else send the expression under the cursor and move to the next: on `f <- function(...) {` or `for (...) {` the whole thing, on a line inside `{ }` just that line, on any line of a multi-line call/pipe the whole call (visual: the selection). Works in insert mode |
-| `Ctrl+Shift+Enter` | Same as Ctrl+Enter, but a newly started R console opens in a **horizontal split** below the script (for narrow windows; Ctrl+Enter already does this when the window is under 162 columns) |
+| `Ctrl+Enter` | **One expression** (RStudio-style). R not running: start it (cursor and mode stay in the script). Else send the expression under the cursor and move to the next: on `f <- function(...) {` or `for (...) {` the whole thing, on a line inside `{ }` just that line, on any line of a multi-line call/pipe the whole call (visual: the selection). R running but its window closed: reopen it, then send. Works in insert mode |
+| `Ctrl+Shift+Enter` | Same as Ctrl+Enter, but a newly started or reopened R console goes in a **horizontal split** below the script (for narrow windows; Ctrl+Enter already does this when the window is under 162 columns) |
 | `Alt+Enter` | **One paragraph.** Like Ctrl+Enter, but sends everything up to the next blank line (several expressions at once) |
 | `,fc` | Send the function the cursor is inside (stay put) |
 | `,fd` | Send the function the cursor is inside, jump to first line after it |
