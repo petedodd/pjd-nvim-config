@@ -1,0 +1,54 @@
+---
+title: "Example R Markdown document"
+output: html_document
+---
+
+Try the REPL keys (R.nvim): Ctrl+Enter inside a chunk starts R and sends one
+statement at a time; `,cc` sends the current chunk, `,cd` sends it and moves to
+the next, `,ca` sends all chunks above. Knit with `,kr` (render).
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Values
+
+```{r values}
+x <- 42
+name <- "world"
+cat("Hello, ", name, "! x = ", x, "\n", sep = "")
+```
+
+## A function
+
+```{r fib}
+fib <- function(n) {
+  out <- c(0, 1)
+  while (length(out) < n) {
+    out <- c(out, sum(tail(out, 2)))
+  }
+  out[seq_len(n)]
+}
+fib(10)
+```
+
+## A small data set
+
+Put the cursor on `heights` and try `,rp` `,rt` `,rn` `,rs`.
+
+```{r data}
+heights <- data.frame(
+  name = c("Ann", "Bob", "Cat"),
+  height = c(1.62, 1.80, 1.71)
+)
+avg <- mean(heights$height)
+heights[heights$height > avg, "name"]
+```
+
+The mean height is `r round(avg, 2)` m.
+
+## A plot
+
+```{r plot, fig.width=5, fig.height=3}
+barplot(heights$height, names.arg = heights$name, ylab = "Height (m)")
+```
