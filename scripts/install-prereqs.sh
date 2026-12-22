@@ -141,7 +141,7 @@ ensure_local_bin() {
 # Each item has: a label, a "needed for" note, a check (0 = installed) and an installer.
 
 CORE="neovim build node python search font"
-EXTRA="lazygit ipython r rpkgs quarto julia rust cmake fortran tex pdf pandoc gnuplot octave ruby lua"
+EXTRA="lazygit ipython r rpkgs quarto julia rust cmake fortran tex pdf pandoc gnuplot octave ruby lua sbcl emacs"
 MANUAL="stata matlab mathematica"
 
 label() {
@@ -168,6 +168,8 @@ label() {
     octave) echo "Octave|MATLAB-file REPL when MATLAB is absent" ;;
     ruby) echo "Ruby (irb)|Ruby REPL" ;;
     lua) echo "Lua|Lua REPL (else Neovim's own LuaJIT is used)" ;;
+    sbcl) echo "SBCL (Common Lisp)|Common Lisp REPL" ;;
+    emacs) echo "Emacs|Emacs Lisp REPL" ;;
     stata) echo "Stata|Stata REPL" ;;
     matlab) echo "MATLAB|MATLAB REPL" ;;
     mathematica) echo "Mathematica / Wolfram Engine|Wolfram LSP and REPL" ;;
@@ -204,6 +206,8 @@ check() {
     gnuplot) have gnuplot ;;
     octave) have octave ;;
     ruby) have irb ;;
+    sbcl) have sbcl || have clisp || have ecl ;;
+    emacs) [ -n "$(type -P emacs)" ] || [ -d /Applications/Emacs.app ] ;;
     lua) have lua || have lua5.4 || have luajit || have lua5.3 || have lua5.1 ;;
     stata) have stata-mp || have stata-se || have stata ;;
     matlab) have matlab ;;
@@ -343,6 +347,10 @@ install() {
     gnuplot:*) pkg gnuplot ;;
     octave:*) pkg octave ;;
     ruby:*) pkg ruby ;;
+    sbcl:*) pkg sbcl ;;
+    emacs:mac) cask emacs ;;
+    emacs:apt) pkg emacs-nox ;;
+    emacs:arch) pkg emacs-nox ;;
     lua:apt) pkg lua5.4 ;;
     lua:*) pkg lua ;;
   esac

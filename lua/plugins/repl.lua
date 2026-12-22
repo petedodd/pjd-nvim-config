@@ -1,4 +1,4 @@
--- Python / Julia / MATLAB / Stata / gnuplot / Lua / Ruby / JavaScript / Mathematica REPL: send code from the buffer to a console, with the
+-- Python / Julia / MATLAB / Stata / gnuplot / Lua / Ruby / JavaScript / Mathematica / Lisp REPL: send code from the buffer to a console, with the
 -- same `,` keys as R.nvim. https://github.com/Vigemus/iron.nvim
 -- Python uses IPython when it is on PATH (e.g. installed in the venv picked with <Leader>lv),
 -- otherwise plain python3. "Chunks" are `# %%` cells (Spyder / VS Code / Jupytext convention);
@@ -11,8 +11,13 @@
 -- Mathematica (filetype mma: .wl, .wls, and .m when switched with :MFiletype) uses the `wolfram`
 -- text console; cells are `(* %% *)`. "octave" is the filetype Neovim gives .m files that use `#`
 -- comments; it gets the same console as MATLAB.
+-- Lisp: .el files have filetype "lisp" here (lua/plugins/filetypes.lua), like Common Lisp, so the
+-- console is chosen per buffer: Emacs Lisp files (.el, .emacs, Emacs mode line) get "elisp", a small
+-- REPL in `emacs --batch` (scripts/elisp_repl.el); the rest get Common Lisp (sbcl, else clisp/ecl).
+-- SBCL prints errors and returns to the prompt instead of entering its debugger. Cells: `;; %%`.
 
-local fts = { "python", "julia", "matlab", "octave", "stata", "gnuplot", "lua", "ruby", "javascript", "mma" }
+local fts =
+  { "python", "julia", "matlab", "octave", "stata", "gnuplot", "lua", "ruby", "javascript", "mma", "lisp" }
 
 -- R-style ",rh"/",rp"/... object commands: format string applied to the word under the cursor
 local inspect = {
@@ -45,6 +50,21 @@ local inspect = {
   -- irb commands: show_doc needs the ri docs (Debian: ruby-doc / `gem rdoc --all`), ls lists
   -- methods and variables
   ruby = { h = "show_doc %s", p = "pp %s", n = "ls %s", t = "%s.class", l = "ls" },
+  lisp = {
+    h = "(documentation '%s 'function)",
+    p = "(print %s)",
+    n = "(apropos \"%s\")",
+    t = "(type-of %s)",
+    s = "(describe '%s)",
+    l = "(let (r) (do-symbols (s *package*) (when (eq (symbol-package s) *package*) (push s r))) r)",
+  },
+  elisp = {
+    h = "(or (documentation '%s) (documentation-property '%s 'variable-documentation))",
+    p = "%s",
+    n = "(apropos-internal \"%s\")",
+    t = "(type-of %s)",
+    s = "(symbol-function '%s)",
+  },
   mma = {
     h = "?%s",
     p = "Print[%s]",
@@ -116,6 +136,38 @@ local function lua_format(lines)
   return new
 end
 
+-- SBCL: on an error print it and abort to the prompt (no debugger), so a beginner is not stuck in it
+local sbcl_no_debugger = "(setf sb-ext:*invoke-debugger-hook* (lambda (c h) (declare (ignore h))"
+  .. ' (format *error-output* "~&Error: ~a~%" c) (abort)))'
+local function lisp_repl()
+  return first_exe {
+    { "sbcl", "--noinform", "--eval", sbcl_no_debugger },
+    { "clisp", "-q" },
+    { "ecl", "-q" },
+  }
+end
+
+local function elisp_repl()
+  -- /usr/bin/emacs etc.: `emacs` itself, not a shell alias for emacsclient
+  return { vim.fn.exepath "emacs", "-Q", "--batch", "-l", vim.fn.stdpath "config" .. "/scripts/elisp_repl.el" }
+end
+
+-- Which console a buffer uses: its filetype, except Emacs Lisp files (filetype lisp) use "elisp"
+local function is_elisp(buf)
+  local name = vim.api.nvim_buf_get_name(buf)
+  if name:match "%.el$" or name:match "/%.emacs$" or name:match "/%.spacemacs$" or name:match "/Cask$" then
+    return true
+  end
+  local first = vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] or ""
+  return first:match "%-%*%-.*[Ee]macs%-[Ll]isp" ~= nil
+end
+local function repl_ft(buf)
+  buf = buf or 0
+  local ft = vim.bo[buf].filetype
+  if ft == "lisp" and is_elisp(buf) then return "elisp" end
+  return ft
+end
+
 local function mma_repl() return first_exe { { "wolfram" }, { "math" }, { "WolframKernel" } } end
 
 local function stata_repl()
@@ -160,6 +212,14 @@ return {
             command = matlab_repl,
             block_dividers = { "%%" },
           },
+          lisp = {
+            command = lisp_repl,
+            block_dividers = { ";; %%", ";;%%" },
+          },
+          elisp = {
+            command = elisp_repl,
+            block_dividers = { ";; %%", ";;%%" },
+          },
           mma = {
             -- the console reads on until an expression is complete, so plain lines are enough
             command = mma_repl,
@@ -201,7 +261,16 @@ return {
       ignore_blank_lines = true,
     }
 
-    local function send(lines) iron.send(vim.bo.filetype, lines) end
+    -- iron picks a buffer's console through ll.get_buffer_ft; route Emacs Lisp buffers to "elisp"
+    local ll = require "iron.lowlevel"
+    local get_buffer_ft = ll.get_buffer_ft
+    ll.get_buffer_ft = function(bufnr)
+      local ft = repl_ft(bufnr)
+      if ft == "elisp" then return ft end
+      return get_buffer_ft(bufnr)
+    end
+
+    local function send(lines) iron.send(repl_ft(), lines) end
     local function lines(s, e) return vim.api.nvim_buf_get_lines(0, s - 1, e, false) end
     local function blank(l) return vim.fn.getline(l):match "^%s*$" ~= nil end
     local function goto_next_nonblank(l)
@@ -221,7 +290,8 @@ return {
     -- Like R.nvim's line send (RStudio Ctrl+Enter): send the whole statement under the cursor
     -- (a `for`/`def`/`if` block, a call spread over several lines), found with treesitter by
     -- walking up until the parent is the file or a block. Falls back to the single line.
-    local roots = { module = true, source_file = true, program = true, chunk = true, block = true }
+    -- (`source`: Common Lisp, also used for .el files, so Ctrl+Enter sends the whole top-level form)
+    local roots = { module = true, source_file = true, program = true, chunk = true, block = true, source = true }
     -- bodies in other grammars, so a line inside a function/loop is sent on its own
     local body_roots = {
       javascript = { statement_block = true, class_body = true },
@@ -311,6 +381,7 @@ return {
     -- The "function" is the outermost enclosing def/class/function (treesitter; Python, Julia,
     -- MATLAB, Lua, Ruby, JavaScript)
     local fn_types = {
+      lisp = { defun = true },
       lua = { function_declaration = true, function_definition = true },
       ruby = { method = true, singleton_method = true, class = true, module = true },
       javascript = {
@@ -348,7 +419,7 @@ return {
     end
 
     local function word_cmd(key)
-      local fmt = inspect[vim.bo.filetype][key]
+      local fmt = inspect[repl_ft()][key]
       if vim.bo.filetype == "python" and key == "l" and vim.g.iron_python_is_ipython == false then
         fmt = "print(sorted(k for k in dir() if not k.startswith('_')))" -- %whos is IPython-only
       end
@@ -366,7 +437,7 @@ return {
       local state = require "iron.state"
       local open_cmd = state.repl_open_cmd
       if horizontal == true then state.repl_open_cmd = require("iron.view").split.botright(0.35) end
-      local ok, err = pcall(iron.repl_for, vim.bo.filetype)
+      local ok, err = pcall(iron.repl_for, repl_ft())
       state.repl_open_cmd = open_cmd
       if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
       vim.schedule(function()
@@ -383,12 +454,12 @@ return {
       end
       map("n", "rf", function() start_repl() end, "Start REPL")
       map("n", "rF", function() start_repl(true) end, "Start REPL in a horizontal split")
-      map("n", "rq", function() iron.close_repl(vim.bo.filetype) end, "Quit REPL")
+      map("n", "rq", function() iron.close_repl(repl_ft()) end, "Quit REPL")
       map("n", "rR", "<Cmd>IronRestart<CR>", "Restart REPL")
       map("n", "rw", "<Cmd>IronFocus<CR>", "Focus REPL window")
-      map("n", "rr", function() iron.send(vim.bo.filetype, string.char(12)) end, "Clear REPL (Ctrl-L)")
+      map("n", "rr", function() iron.send(repl_ft(), string.char(12)) end, "Clear REPL (Ctrl-L)")
       map("n", "ri", function()
-        local meta = require("iron.state").get_repl(vim.bo.filetype)
+        local meta = require("iron.state").get_repl(repl_ft())
         if meta and meta.job then vim.fn.chansend(meta.job, string.char(3)) end
       end, "Interrupt REPL (Ctrl-C)")
       map("n", "l", function() send_line(false) end, "Send line")
@@ -406,7 +477,7 @@ return {
       map("n", "cc", function() iron.send_code_block(false) end, "Send cell (# %%)")
       map("n", "cd", function() iron.send_code_block(true) end, "Send cell, move to next")
       map("n", "m", function() iron.run_motion "send_motion" end, "Send motion")
-      local cmds = inspect[vim.bo[args.buf].filetype]
+      local cmds = inspect[repl_ft(args.buf)]
       for key, desc in pairs { h = "help", p = "print", n = "names/attributes", t = "type", s = "summary" } do
         if cmds[key] then map("n", "r" .. key, function() word_cmd(key) end, desc .. " of word under cursor") end
       end
@@ -416,14 +487,14 @@ return {
       -- otherwise send the statement under the cursor (whole block, like R) / selection and move
       -- down. Alt+Enter: paragraph (,pd). ,d still sends exactly one line.
       local function running()
-        local meta = require("iron.state").get_repl(vim.bo.filetype)
+        local meta = require("iron.state").get_repl(repl_ft())
         return meta and meta.job and vim.fn.jobwait({ meta.job }, 0)[1] == -1
       end
       local function or_start(fn, horizontal)
         return function()
           if not running() then return start_repl(horizontal) end
           -- console running but its window was closed: show it again, then send
-          require("console_show").ensure(require("iron.state").get_repl(vim.bo.filetype).bufnr, horizontal)
+          require("console_show").ensure(require("iron.state").get_repl(repl_ft()).bufnr, horizontal)
           fn()
         end
       end
