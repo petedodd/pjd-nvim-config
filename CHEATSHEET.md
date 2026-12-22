@@ -521,8 +521,10 @@ falls back to the system `ipython3` (Debian/Ubuntu `python3-ipython`), then to p
 ## Sending code to a console — same keys in R, Python, Julia, MATLAB, Stata, gnuplot, Lua, Ruby, JavaScript, Mathematica, Lisp
 
 R uses R.nvim; the others use iron.nvim with the keys mapped to match (`lua/plugins/repl.lua`).
+
 **Examples to try the keys on:** `examples/example.*` in this repo, one per language (R, Rmd, Quarto, Python, Julia,
 MATLAB, Stata, gnuplot, Lua, Ruby, JavaScript, Mathematica, Common Lisp, Emacs Lisp), each doing the same small tasks in cells.
+
 The console opens in a vertical split on the right. A **chunk/cell** is an Rmd/Quarto/Rnw chunk in R,
 and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytext convention; Julia also accepts `##`).
 
