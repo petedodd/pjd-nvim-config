@@ -46,6 +46,7 @@ need the **core** tools below on the system first; the rest are only needed for 
 | PDF viewer | VimTeX view / SyncTeX | `brew install --cask skim` | `zathura` | `zathura-pdf-mupdf` |
 | pandoc | Markdown export, Org export | `brew install pandoc` | `pandoc` | `pandoc` |
 | gnuplot, Octave | REPL keys (optional) | `brew install gnuplot octave` | `gnuplot octave` | `gnuplot octave` |
+| Ruby (`irb`), Lua | REPL keys (optional; Node is above). Without Lua, Neovim's own LuaJIT is used | `brew install ruby lua` | `ruby lua5.4` | `ruby lua` |
 
 1. **Nerd Font:** macOS `brew install --cask font-jetbrains-mono-nerd-font`; Ubuntu: download a font from
    nerdfonts.com and unzip it into `~/.local/share/fonts`, then `fc-cache -f`; Arch `pacman -S ttf-jetbrains-mono-nerd`. Then select it in the terminal.
@@ -505,9 +506,9 @@ falls back to the system `ipython3` (Debian/Ubuntu `python3-ipython`), then to p
 | `<Leader>lf` | Format with ruff (also on save) |
 | `<Leader>la` | Code action (ruff fixes, organise imports, add type-ignore …) |
 
-## Sending code to a console — same keys in R, Python, Julia, MATLAB, Stata, gnuplot
+## Sending code to a console — same keys in R, Python, Julia, MATLAB, Stata, gnuplot, Lua, Ruby, JavaScript
 
-R uses R.nvim; Python/Julia/MATLAB/Stata/gnuplot use iron.nvim with the keys mapped to match (`lua/plugins/repl.lua`).
+R uses R.nvim; the others use iron.nvim with the keys mapped to match (`lua/plugins/repl.lua`).
 The console opens in a vertical split on the right. A **chunk/cell** is an Rmd/Quarto/Rnw chunk in R,
 and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytext convention; Julia also accepts `##`).
 
@@ -543,7 +544,7 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 
 *Ctrl+Enter and Ctrl+Shift+Enter need Ghostty's defaults on those keys (`toggle_fullscreen`, `toggle_split_zoom`) removed: `keybind = ctrl+enter=unbind` and `keybind = ctrl+shift+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`).*
 
-**MATLAB, Stata, gnuplot** use the same keys as the Py / Jl column, with these differences:
+**MATLAB, Stata, gnuplot, Lua, Ruby, JavaScript** use the same keys as the Py / Jl column, with these differences:
 
 - **MATLAB** (`.m`): runs `matlab -nodesktop -nosplash`, or Octave if `matlab` is not on `PATH`. Cells are `%%` blocks.
   `,rh` `help x`, `,rp` `disp(x)`, `,rn` `fieldnames(x)`, `,rt` `class(x)`, `,rs` `summary(x)`, `,rl` `whos`.
@@ -553,6 +554,18 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
   `,rt` `codebook x, compact`, `,rs` `summarize x`, `,rl` `describe`. `,fc` does nothing (no parser).
 - **gnuplot** (`.gp`, `.gpi`, `.gnuplot`): runs `gnuplot`, plots open in their own window. Cells are `# %%` blocks.
   `,rh` `help x`, `,rp` `print x`, `,rn` `show x`, `,rl` `show variables`. `,fc` does nothing.
+- **Lua** (`.lua`): runs `lua5.4`, `lua` or `luajit`, whichever is installed first, else a small REPL on Neovim's own
+  LuaJIT (`scripts/lua_repl.lua`, with `vim.inspect`). Expressions print their value. Sent lines that start with
+  `local` at column 0 lose the `local`, so `local x = 1` or `local function f` sent on its own is still there for the
+  next send (in a Lua console each send is a separate chunk and top-level locals vanish); the file is not changed.
+  Cells are `-- %%` blocks. `,rp` prints (tables in full when `vim.inspect` exists), `,rt` `type(x)`,
+  `,rn` the table's keys, `,rl` the globals. No `,rh`/`,rs`. The keys also work in this config's own `.lua` files.
+- **Ruby** (`.rb`): runs `irb` (no autocomplete popups, no pager). Cells are `# %%` blocks. `,rh` `show_doc x` (needs
+  the ri docs), `,rp` `pp x`, `,rn` `ls x` (methods and variables), `,rt` `x.class`, `,rl` `ls`.
+- **JavaScript** (`.js`): runs `node`. Several lines are sent through node's `.editor` mode, so a block or a
+  multi-line call runs as one piece. Cells are `// %%` blocks. `,rp` `console.dir(x)` (all levels), `,rn`
+  `Object.keys(x)`, `,rt` `typeof x`, `,rs` `console.table(x)`, `,rl` `Object.keys(globalThis)` (does not list
+  `let`/`const`). No `,rh`. Node has no `print`: use `console.log`.
 
 R-only extras (object browser `,ro`, `,rv` View, `,rg` plot, …) are listed under **R** below.
 While a debug session is running, iron sends to the DAP REPL instead of the console.
@@ -996,7 +1009,7 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 | Filetype | Support |
 |---|---|
 | `.lisp`, `.el` | Treesitter highlighting via the `commonlisp` parser (Emacs Lisp files open as filetype `lisp`, as do `.spacemacs`, `.emacs` and any file whose first line has `-*- mode: emacs-lisp -*-`; see `lua/plugins/filetypes.lua`). Other languages: treesitter auto-installs a parser the first time you open a new filetype |
-| `.js`, `.ts`, `.tsx`, `.json`, `.html`, `.css`, `.rb` | Treesitter highlighting, indentation and text objects (`af`/`if` function, `ac`/`ic` class, ...) only; parsers are preinstalled (`lua/plugins/treesitter.lua`) so this works offline. No language server: if you start doing real work in one, `:LspInstall` offers `ts_ls` (JS/TS) or `ruby_lsp` (Ruby), or import `astrocommunity.pack.typescript` / `pack.ruby` in `lua/community.lua` |
+| `.js`, `.ts`, `.tsx`, `.json`, `.html`, `.css`, `.rb` | Treesitter highlighting, indentation and text objects (`af`/`if` function, `ac`/`ic` class, ...), plus the REPL keys above for `.js` and `.rb`; parsers are preinstalled (`lua/plugins/treesitter.lua`) so this works offline. No language server: if you start doing real work in one, `:LspInstall` offers `ts_ls` (JS/TS) or `ruby_lsp` (Ruby), or import `astrocommunity.pack.typescript` / `pack.ruby` in `lua/community.lua` |
 | `.stan` | Syntax highlighting via `stan-vim` + `stan_ls` language server (`lua/plugins/stan.lua`, installed by Mason): errors and warnings from the bundled stanc3 compiler as you type, completion, hover (`K`), rename (`<Leader>lr`). Format on save is off for Stan; `<Leader>lf` formats with stanc's auto-formatter. The diagnostics come from the server's own stanc3, not your CmdStan install |
 | `.m` | MATLAB: treesitter highlighting + REPL keys above. No LSP: `:LspInstall matlab_ls` would add one, but it needs a local MATLAB install |
 | `.do`, `.ado` | Stata: Vim's built-in `stata` syntax highlighting (there is no treesitter parser) + REPL keys above |

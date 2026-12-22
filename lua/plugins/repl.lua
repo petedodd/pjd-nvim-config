@@ -1,4 +1,4 @@
--- Python / Julia / MATLAB / Stata / gnuplot REPL: send code from the buffer to a console, with the
+-- Python / Julia / MATLAB / Stata / gnuplot / Lua / Ruby / JavaScript REPL: send code from the buffer to a console, with the
 -- same `,` keys as R.nvim. https://github.com/Vigemus/iron.nvim
 -- Python uses IPython when it is on PATH (e.g. installed in the venv picked with <Leader>lv),
 -- otherwise plain python3. "Chunks" are `# %%` cells (Spyder / VS Code / Jupytext convention);
@@ -6,8 +6,10 @@
 -- MATLAB falls back to Octave when matlab is not on PATH. Stata runs console Stata (stata-mp/se/stata)
 -- and sends code via a temporary file with `include`, so `///` continuations, #delimit and loops
 -- work and locals persist between sends.
+-- Lua uses lua5.4/lua/luajit when installed, else scripts/lua_repl.lua on Neovim's own LuaJIT.
+-- Ruby uses irb, JavaScript node. Their cells are `-- %%` (Lua) and `# %%` / `// %%`.
 
-local fts = { "python", "julia", "matlab", "stata", "gnuplot" }
+local fts = { "python", "julia", "matlab", "stata", "gnuplot", "lua", "ruby", "javascript" }
 
 -- R-style ",rh"/",rp"/... object commands: format string applied to the word under the cursor
 local inspect = {
@@ -30,6 +32,23 @@ local inspect = {
     s = "summarize %s",
   },
   gnuplot = { h = "help %s", p = "print %s", n = "show %s", l = "show variables" },
+  -- plain Lua has no help; print/type are wrapped so luajit (which does not echo) shows them too
+  lua = {
+    p = "print(vim and vim.inspect(%s) or %s)",
+    n = "for k in pairs(%s) do print(k) end",
+    t = "print(type(%s))",
+    l = "for k in pairs(_G) do print(k) end",
+  },
+  -- irb commands: show_doc needs the ri docs (Debian: ruby-doc / `gem rdoc --all`), ls lists
+  -- methods and variables
+  ruby = { h = "show_doc %s", p = "pp %s", n = "ls %s", t = "%s.class", l = "ls" },
+  javascript = {
+    p = "console.dir(%s, { depth: null })",
+    n = "Object.keys(%s)",
+    t = "typeof %s",
+    l = "Object.keys(globalThis)",
+    s = "console.table(%s)",
+  },
 }
 
 local function python_repl()
@@ -63,6 +82,25 @@ local function matlab_repl()
     { "matlab", "-nodesktop", "-nosplash" },
     { "octave", "--no-gui", "--quiet", "--persist", "--eval", no_dump },
   }
+end
+
+local function lua_repl()
+  for _, exe in ipairs { "lua5.4", "lua", "luajit", "lua5.3", "lua5.1" } do
+    if vim.fn.executable(exe) == 1 then return { exe } end
+  end
+  return { vim.v.progpath, "-l", vim.fn.stdpath "config" .. "/scripts/lua_repl.lua" }
+end
+
+-- Each send is its own chunk in a Lua REPL, so a top-level `local x = 1` or `local function f`
+-- is gone by the next send. Drop `local` from unindented lines so they become globals and stay
+-- usable in the console (the file itself is unchanged).
+local function lua_format(lines)
+  local new = {}
+  for i, l in ipairs(lines) do
+    new[i] = l:gsub("^local%s+", "")
+  end
+  if #new > 0 then new[#new] = new[#new] .. "\r" end
+  return new
 end
 
 local function stata_repl()
@@ -112,6 +150,25 @@ return {
             command = { "gnuplot" },
             block_dividers = { "# %%", "#%%" },
           },
+          lua = {
+            command = lua_repl,
+            format = lua_format,
+            block_dividers = { "-- %%", "--%%" },
+          },
+          ruby = {
+            -- no autocomplete popups (they can swallow sent keys), no pager (it would block later sends)
+            command = { "irb", "--noautocomplete", "--no-pager" },
+            format = common.bracketed_paste,
+            block_dividers = { "# %%", "#%%" },
+          },
+          javascript = {
+            -- several lines go through node's .editor mode (ended with Ctrl-D), so a block or a
+            -- method chain spread over lines is run as one piece
+            command = { "node" },
+            open = ".editor\n",
+            close = "\04",
+            block_dividers = { "// %%", "//%%" },
+          },
         },
         repl_open_cmd = require("iron.view").split.vertical.botright(0.4),
       },
@@ -141,6 +198,11 @@ return {
     -- (a `for`/`def`/`if` block, a call spread over several lines), found with treesitter by
     -- walking up until the parent is the file or a block. Falls back to the single line.
     local roots = { module = true, source_file = true, program = true, chunk = true, block = true }
+    -- bodies in other grammars, so a line inside a function/loop is sent on its own
+    local body_roots = {
+      javascript = { statement_block = true, class_body = true },
+      ruby = { body_statement = true, block_body = true, ["then"] = true, ["else"] = true, ["do"] = true },
+    }
     local function send_statement(move)
       local row = vim.fn.line "."
       local last = vim.api.nvim_buf_line_count(0)
@@ -153,9 +215,11 @@ return {
         parser:parse()
         local col = (vim.fn.getline(row):find "%S" or 1) - 1
         local node = vim.treesitter.get_node { bufnr = 0, pos = { row - 1, col } }
-        while node and not roots[node:type()] do
+        local extra = body_roots[vim.bo.filetype] or {}
+        local function is_root(n) return roots[n:type()] or extra[n:type()] end
+        while node and not is_root(node) do
           local parent = node:parent()
-          if not parent or roots[parent:type()] then
+          if not parent or is_root(parent) then
             local sr, _, er, ec = node:range()
             s, e = sr + 1, (ec == 0 and er > sr) and er or er + 1
             break
@@ -181,19 +245,40 @@ return {
       if move then goto_next_nonblank(e + 1) end
     end
 
-    -- The "function" is the outermost enclosing def/class/function (treesitter; Python, Julia, MATLAB)
+    -- The "function" is the outermost enclosing def/class/function (treesitter; Python, Julia,
+    -- MATLAB, Lua, Ruby, JavaScript)
+    local fn_types = {
+      lua = { function_declaration = true, function_definition = true },
+      ruby = { method = true, singleton_method = true, class = true, module = true },
+      javascript = {
+        function_declaration = true,
+        generator_function_declaration = true,
+        class_declaration = true,
+        function_expression = true,
+        arrow_function = true,
+      },
+    }
     local function send_function(move)
       local ok, node = pcall(vim.treesitter.get_node)
       node = ok and node or nil
+      local types = fn_types[vim.bo.filetype]
       local target
       while node do
         local t = node:type()
-        if t:match "function_definition" or t:match "class_definition" or t == "decorated_definition" then
+        if types then
+          if types[t] then target = node end
+        elseif t:match "function_definition" or t:match "class_definition" or t == "decorated_definition" then
           target = node
         end
         node = node:parent()
       end
       if not target then return vim.notify("Not inside a function", vim.log.levels.WARN) end
+      -- `local f = function() ... end` / `const f = () => {...}`: send the whole top-level statement
+      if types then
+        while target:parent() and not roots[target:parent():type()] do
+          target = target:parent()
+        end
+      end
       local s, _, e = target:range()
       send(lines(s + 1, e + 1))
       if move then goto_next_nonblank(e + 2) end
