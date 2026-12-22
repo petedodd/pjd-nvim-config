@@ -27,6 +27,15 @@ You can also just clone this repository directly if you do not want to track you
 git clone git@github.com:petedodd/nvim-config.git ~/.config/nvim
 ```
 
+#### Install the system tools
+
+```shell
+~/.config/nvim/scripts/install-prereqs.sh
+```
+
+It detects macOS, Ubuntu/Debian/Mint or Arch/CachyOS, lists what is missing and asks before installing each item
+(`--check` only reports, `--dry-run` prints the commands, `--yes` installs everything). See *Prerequisites* in `CHEATSHEET.md`.
+
 #### Start Neovim
 
 ```shell

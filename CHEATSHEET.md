@@ -28,6 +28,13 @@ r-languageserver, basedpyright, ruff, debugpy, clangd, fortls, rust-analyzer, ..
 need the **core** tools below on the system first; the rest are only needed for the features they serve.
 `:checkhealth` reports anything missing; `:Mason` shows what installed.
 
+**Install script:** `~/.config/nvim/scripts/install-prereqs.sh` does the table below for you. It detects macOS (Homebrew,
+installed if missing), Ubuntu/Debian/Mint (apt) or Arch/CachyOS (pacman), lists what is there and what is missing, and asks
+before each missing item (core tools default to yes, the rest to no). `--check` only reports, `--dry-run` prints the
+commands without running them, `--yes` installs everything. Where apt's Neovim or Node is too old (e.g. Mint 21) it uses
+the official Neovim build in `~/.local/opt/nvim` and Node via `fnm`. It also offers the R packages of note 3 and, for TeX,
+a choice between the full and a small install. Stata and MATLAB are only reported: they are licensed and installed by hand.
+
 | Tool | Needed for | macOS (Homebrew) | Ubuntu/Debian (`apt install`) | Arch/CachyOS (`pacman -S`) |
 |---|---|---|---|---|
 | Neovim (recent) | everything | `brew install neovim` | `sudo snap install nvim --classic` | `neovim` |
