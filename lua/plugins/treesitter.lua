@@ -15,6 +15,7 @@ return {
       "r",
       "rnoweb", -- Sweave (.Rnw)
       "yaml", -- R.nvim needs it for the header of R Markdown / Quarto / Sweave files
+      "toml", -- Cargo.toml, pyproject.toml, Julia Project.toml, ...
       "latex", -- not used for highlighting (VimTeX does that), but needed by nabla.nvim math preview
       "bibtex",
       "commonlisp", -- Lisp; also used for Emacs Lisp (.el files get filetype "lisp")

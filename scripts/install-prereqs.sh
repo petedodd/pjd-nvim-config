@@ -2,12 +2,15 @@
 # Install the system tools this Neovim config relies on (the "Prerequisites" table in CHEATSHEET.md).
 # Detects macOS (Homebrew), Ubuntu / Debian / Linux Mint (apt) and Arch / CachyOS (pacman),
 # reports what is already there, and asks before installing each missing item.
-# Core tools default to yes, language extras to no. Stata and MATLAB are licensed and are only
-# reported: they have to be installed by hand.
+# Core tools default to yes, language extras to no. Stata, MATLAB and Mathematica are licensed
+# and are only reported: they have to be installed by hand.
+# If Ghostty is the terminal, it also offers, one by one, the Ghostty config changes that free
+# keys this config uses (CHEATSHEET.md, "Ghostty key clashes"); the config is backed up first.
 #
 # Usage: scripts/install-prereqs.sh [--check] [--yes] [--dry-run] [--os mac|apt|arch]
 #   --check    only report what is installed and what is missing
-#   --yes      install everything missing without asking
+#   --yes      install everything missing without asking (and apply the Ghostty fixes, except the
+#              UK-keyboard one, which always asks)
 #   --dry-run  print the commands instead of running them
 #   --os       pretend to be on that platform (with --dry-run, to see its commands)
 #
@@ -59,7 +62,7 @@ ask() {
   local def="$2" hint ans
   if [ "$YES" = 1 ]; then return 0; fi
   if [ "$def" = Y ]; then hint="[Y/n]"; else hint="[y/N]"; fi
-  if [ -r /dev/tty ]; then
+  if (: </dev/tty) 2>/dev/null; then
     printf '%s %s ' "$1" "$hint" >/dev/tty
     read -r ans </dev/tty || ans=""
   else
@@ -367,6 +370,108 @@ manual_note() {
   esac
 }
 
+# ---------------------------------------------------------------------------- Ghostty
+# Ghostty's default keybindings take keys this config uses before Neovim sees them. Each fix is a
+# block of lines for Ghostty's config; a fix counts as applied when all its lines are there.
+
+GHOSTTY_CONF=""
+ghostty_find() {
+  have ghostty || [ -d /Applications/Ghostty.app ] || [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty" ] || return 1
+  local d f
+  for d in "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty" "$HOME/Library/Application Support/com.mitchellh.ghostty"; do
+    for f in config.ghostty config; do
+      if [ -f "$d/$f" ]; then GHOSTTY_CONF="$d/$f"; return 0; fi
+    done
+  done
+  # no config yet: Ghostty 1.2+ reads config.ghostty
+  GHOSTTY_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config.ghostty"
+}
+
+# Fixes for this platform. Ctrl+Enter, Ctrl+Shift+Enter and Alt+digit are Ghostty defaults on
+# Linux only; on macOS Option has to be made to send Alt.
+if [ "$OS" = mac ]; then GHOSTTY_FIXES="optalt ukhash"; else GHOSTTY_FIXES="ctrlenter ctrlshiftenter altdigits"; fi
+
+ghostty_desc() {
+  case "$1" in
+    ctrlenter) echo "Free Ctrl+Enter (Ghostty: fullscreen, still on F11) for sending code to a console" ;;
+    ctrlshiftenter) echo "Free Ctrl+Shift+Enter (Ghostty: zoom split) for a console in a horizontal split" ;;
+    altdigits) echo "Free Alt+1..Alt+9 (Ghostty: go to tab) for jumping to Neovim buffer tabs" ;;
+    optalt) echo "Make the left Option key send Alt, for Neovim's <M-...> keys (right Option still types é, ©, ...)" ;;
+    ukhash) echo "UK keyboard only: give left Option+3 back to typing # (then <M-3> never reaches Neovim)" ;;
+  esac
+}
+ghostty_lines() {
+  local i
+  case "$1" in
+    ctrlenter) echo "keybind = ctrl+enter=unbind" ;;
+    ctrlshiftenter) echo "keybind = ctrl+shift+enter=unbind" ;;
+    altdigits) for i in 1 2 3 4 5 6 7 8 9; do echo "keybind = alt+$i=unbind"; echo "keybind = alt+digit_$i=unbind"; done ;;
+    optalt) echo "macos-option-as-alt = left" ;;
+    ukhash) echo 'keybind = alt+3=text:\x23' ;;
+  esac
+}
+ghostty_applied() {
+  [ -f "$GHOSTTY_CONF" ] || return 1
+  local l
+  while IFS= read -r l; do
+    grep -qxF -- "$l" "$GHOSTTY_CONF" || return 1
+  done <<EOF2
+$(ghostty_lines "$1")
+EOF2
+}
+
+ghostty_report() {
+  ghostty_find || return 0
+  say "${B}Ghostty key fixes${N} ${D}($GHOSTTY_CONF)${N}"
+  local id
+  for id in $GHOSTTY_FIXES; do
+    if ghostty_applied "$id"; then
+      printf '  %s%-4s%s %s\n' "$G" ok "$N" "$(ghostty_desc "$id")"
+    else
+      printf '  %s%-4s%s %s\n' "$R" "--" "$N" "$(ghostty_desc "$id")"
+    fi
+  done
+}
+
+ghostty_fix() {
+  ghostty_find || return 0
+  local id def backed_up=0 changed=""
+  for id in $GHOSTTY_FIXES; do
+    ghostty_applied "$id" && continue
+    say ""
+    say "${B}Ghostty:${N} $(ghostty_desc "$id"). Adds to $GHOSTTY_CONF:"
+    ghostty_lines "$id" | sed 's/^/    /'
+    if [ "$id" = optalt ]; then
+      grep -q '^[[:space:]]*macos-option-as-alt' "$GHOSTTY_CONF" 2>/dev/null &&
+        say "    (replaces your current: $(grep '^[[:space:]]*macos-option-as-alt' "$GHOSTTY_CONF" | tail -1))"
+    fi
+    if [ "$id" = ukhash ]; then
+      # never on --yes: only right for a UK layout
+      local old="$YES"; YES=0
+      ask "Apply it?" N; local ok=$?
+      YES="$old"
+      [ "$ok" = 0 ] || continue
+    else
+      ask "Apply it?" Y || continue
+    fi
+    if [ "$backed_up" = 0 ] && [ -f "$GHOSTTY_CONF" ]; then
+      run cp "$GHOSTTY_CONF" "$GHOSTTY_CONF.bak-$(date +%Y%m%d-%H%M%S)"
+      backed_up=1
+    fi
+    run mkdir -p "$(dirname "$GHOSTTY_CONF")"
+    say "${D}+ append to $GHOSTTY_CONF${N}"
+    if [ "$DRY" = 0 ]; then
+      { printf '\n# %s (added by nvim scripts/install-prereqs.sh)\n' "$(ghostty_desc "$id")"
+        ghostty_lines "$id"; } >>"$GHOSTTY_CONF"
+    fi
+    changed="$changed $id"
+  done
+  if [ -n "$changed" ]; then
+    say ""
+    say "Ghostty config changed:$changed. Reload it with Ctrl+Shift+, (macOS: Cmd+Shift+,) or open a new window."
+  fi
+}
+
 # ---------------------------------------------------------------------------- main
 
 say "${B}Neovim config prerequisites${N}: $DISTRO (${OS}$( [ "$DRY" = 1 ] && echo ', dry run'))"
@@ -399,7 +504,10 @@ for id in $EXTRA; do show "$id" || missing_extra="$missing_extra $id"; done
 say "${B}Licensed (install by hand)${N}"
 for id in $MANUAL; do show "$id" || missing_manual="$missing_manual $id"; done
 
-if [ "$CHECK" = 1 ]; then exit 0; fi
+if [ "$CHECK" = 1 ]; then
+  ghostty_report
+  exit 0
+fi
 if [ -z "$missing_core$missing_extra" ]; then
   say ""
   say "Nothing to install."
@@ -424,6 +532,8 @@ if [ -n "$missing_manual" ]; then
   say "${B}Not installed, and this script cannot install them:${N}"
   for id in $missing_manual; do say "  $(label "$id" | cut -d'|' -f1)"; manual_note "$id"; done
 fi
+
+ghostty_fix
 
 say ""
 [ -n "$done_list" ] && say "${G}Installed:${N}$done_list"

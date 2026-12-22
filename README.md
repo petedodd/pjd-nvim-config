@@ -34,7 +34,8 @@ git clone git@github.com:petedodd/nvim-config.git ~/.config/nvim
 ```
 
 It detects macOS, Ubuntu/Debian/Mint or Arch/CachyOS, lists what is missing and asks before installing each item
-(`--check` only reports, `--dry-run` prints the commands, `--yes` installs everything). See *Prerequisites* in `CHEATSHEET.md`.
+(`--check` only reports, `--dry-run` prints the commands, `--yes` installs everything). If you use Ghostty, it also
+offers, one at a time, the Ghostty config changes that free keys this config uses. See *Prerequisites* in `CHEATSHEET.md`.
 
 #### Start Neovim
 

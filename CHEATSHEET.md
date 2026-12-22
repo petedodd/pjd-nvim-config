@@ -35,7 +35,9 @@ commands without running them, `--yes` installs everything. Where apt's Neovim o
 the official Neovim build in `~/.local/opt/nvim` and Node via `fnm`. It also offers the R packages of note 3 and, for TeX,
 a choice between the full and a small install. Quarto (not in apt or the Arch repos) comes from its GitHub release: the `.deb` on
 Ubuntu/Mint, the tarball in `~/.local/opt/quarto` on Arch. Stata, MATLAB and Mathematica are only reported: they are licensed
-and installed by hand.
+and installed by hand. If Ghostty is installed, it then offers each Ghostty key fix below separately (Linux: the
+Ctrl+Enter, Ctrl+Shift+Enter and Alt+digit unbinds; macOS: Option as Alt, and the UK `#` fix, which always asks), backing
+up the Ghostty config before the first change; `--check` shows which are already in place.
 
 | Tool | Needed for | macOS (Homebrew) | Ubuntu/Debian (`apt install`) | Arch/CachyOS (`pacman -S`) |
 |---|---|---|---|---|
@@ -73,6 +75,7 @@ and installed by hand.
 
 Several keys used here are taken by Ghostty's defaults before Neovim sees them. The fixes go in
 `~/.config/ghostty/config.ghostty` (outside this repo); reload with `Ctrl+Shift+,` (Linux) or open a new window.
+`scripts/install-prereqs.sh` offers to add each of them for you (see *Prerequisites*).
 `ghostty +list-keybinds` lists Ghostty's bindings (add `--default` for the built-in ones).
 
 | Key | Ghostty default | Used here for | Fix in Ghostty config |
