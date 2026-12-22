@@ -13,6 +13,16 @@ return {
     if vim.fn.executable "git" == 0 or vim.fn.executable "lazygit" == 0 then return end
     local function lazygit()
       local astro = require "astrocore"
+      -- AstroUI sets LG_CONFIG_FILE to "<lazygit config dir>/config.yml,<theme file>" for the
+      -- colours. Newer lazygit exits at once if a listed file is missing ("stat
+      -- .../config.yml: no such file"), which it is until you make one: keep only those that exist.
+      if vim.env.LG_CONFIG_FILE then
+        local files = vim.tbl_filter(
+          function(f) return f ~= "" and vim.uv.fs_stat(f) ~= nil end,
+          vim.split(vim.env.LG_CONFIG_FILE, ",", { plain = true })
+        )
+        vim.env.LG_CONFIG_FILE = #files > 0 and table.concat(files, ",") or nil
+      end
       local cmd
       local worktree = astro.file_worktree() -- AstroNvim's bare-repo "git_worktrees" setting
       if worktree then

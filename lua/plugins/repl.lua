@@ -241,7 +241,16 @@ return {
           },
           ruby = {
             -- no autocomplete popups (they can swallow sent keys), no pager (it would block later sends)
-            command = { "irb", "--noautocomplete", "--no-pager" },
+            command = function()
+              if vim.fn.executable "irb" == 0 then
+                vim.notify(
+                  "irb not found: the Ruby console needs it (Arch: `sudo pacman -S ruby-irb`; elsewhere `gem install irb`).",
+                  vim.log.levels.ERROR,
+                  { title = "Ruby REPL" }
+                )
+              end
+              return { "irb", "--noautocomplete", "--no-pager" }
+            end,
             format = common.bracketed_paste,
             block_dividers = { "# %%", "#%%" },
           },

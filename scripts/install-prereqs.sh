@@ -349,6 +349,7 @@ install() {
     pandoc:*) pkg pandoc ;;
     gnuplot:*) pkg gnuplot ;;
     octave:*) pkg octave ;;
+    ruby:arch) pkg ruby ruby-irb ;; # Arch packages irb separately
     ruby:*) pkg ruby ;;
     sbcl:*) pkg sbcl ;;
     emacs:mac) cask emacs ;;
