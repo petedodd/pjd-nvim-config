@@ -818,7 +818,7 @@ other configured adapter.
 | `<Leader>gnc` | Open Neogit commit page |
 | `<Leader>gv` | Open Diffview (all changed files) |
 | `<Leader>gV` | Close Diffview |
-| `<Leader>gg` | LazyGit (terminal UI, alternative to Neogit) |
+| `<Leader>gg` | LazyGit (terminal UI, alternative to Neogit) for the repository of the current file; outside any repository it says so (`lua/plugins/lazygit.lua`) |
 | `<Leader>gb` | Git branches (picker) |
 | `<Leader>gc` | Git commits (repository) |
 | `<Leader>gC` | Git commits (current file) |
@@ -826,6 +826,11 @@ other configured adapter.
 | `<Leader>go` | Git browse (open remote in browser) |
 
 Inside a Neogit buffer itself: `s`/`u` stage/unstage under cursor, `c` open commit popup, `p` push popup, `P` pull popup, `?` show all keys.
+
+Inside LazyGit: panels are numbered `1`-`5` (status, files, branches, commits, stash), move between them with `h`/`l` or the
+number and within one with `j`/`k`. In **Files**: `Space` stage/unstage file, `a` stage all, `Enter` stage single lines/hunks,
+`c` commit (type the message, `Enter`), `d` discard changes. `P` push, `p` pull, `z` undo, `?` all keys for the panel,
+`q` quit. The first start shows a welcome box: `Enter` or `Esc` closes it.
 
 ## Gitsigns (inline hunks, any git-tracked buffer)
 
