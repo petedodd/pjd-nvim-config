@@ -1,4 +1,4 @@
--- Python / Julia / MATLAB / Stata / gnuplot / Lua / Ruby / JavaScript REPL: send code from the buffer to a console, with the
+-- Python / Julia / MATLAB / Stata / gnuplot / Lua / Ruby / JavaScript / Mathematica REPL: send code from the buffer to a console, with the
 -- same `,` keys as R.nvim. https://github.com/Vigemus/iron.nvim
 -- Python uses IPython when it is on PATH (e.g. installed in the venv picked with <Leader>lv),
 -- otherwise plain python3. "Chunks" are `# %%` cells (Spyder / VS Code / Jupytext convention);
@@ -8,8 +8,11 @@
 -- work and locals persist between sends.
 -- Lua uses lua5.4/lua/luajit when installed, else scripts/lua_repl.lua on Neovim's own LuaJIT.
 -- Ruby uses irb, JavaScript node. Their cells are `-- %%` (Lua) and `# %%` / `// %%`.
+-- Mathematica (filetype mma: .wl, .wls, and .m when switched with :MFiletype) uses the `wolfram`
+-- text console; cells are `(* %% *)`. "octave" is the filetype Neovim gives .m files that use `#`
+-- comments; it gets the same console as MATLAB.
 
-local fts = { "python", "julia", "matlab", "stata", "gnuplot", "lua", "ruby", "javascript" }
+local fts = { "python", "julia", "matlab", "octave", "stata", "gnuplot", "lua", "ruby", "javascript", "mma" }
 
 -- R-style ",rh"/",rp"/... object commands: format string applied to the word under the cursor
 local inspect = {
@@ -42,6 +45,14 @@ local inspect = {
   -- irb commands: show_doc needs the ri docs (Debian: ruby-doc / `gem rdoc --all`), ls lists
   -- methods and variables
   ruby = { h = "show_doc %s", p = "pp %s", n = "ls %s", t = "%s.class", l = "ls" },
+  mma = {
+    h = "?%s",
+    p = "Print[%s]",
+    n = "Keys[%s]",
+    t = "Head[%s]",
+    s = "Dimensions[%s]",
+    l = 'Names["Global`*"]',
+  },
   javascript = {
     p = "console.dir(%s, { depth: null })",
     n = "Object.keys(%s)",
@@ -50,6 +61,8 @@ local inspect = {
     s = "console.table(%s)",
   },
 }
+
+inspect.octave = inspect.matlab
 
 local function python_repl()
   -- Debian/Ubuntu's python3-ipython only installs `ipython3`; a venv's `ipython` comes first on PATH
@@ -103,6 +116,8 @@ local function lua_format(lines)
   return new
 end
 
+local function mma_repl() return first_exe { { "wolfram" }, { "math" }, { "WolframKernel" } } end
+
 local function stata_repl()
   return first_exe { { "stata-mp", "-q" }, { "stata-se", "-q" }, { "stata", "-q" } }
 end
@@ -140,6 +155,15 @@ return {
           matlab = {
             command = matlab_repl,
             block_dividers = { "%%" },
+          },
+          octave = {
+            command = matlab_repl,
+            block_dividers = { "%%" },
+          },
+          mma = {
+            -- the console reads on until an expression is complete, so plain lines are enough
+            command = mma_repl,
+            block_dividers = { "(* %%" },
           },
           stata = {
             command = stata_repl,
@@ -203,11 +227,50 @@ return {
       javascript = { statement_block = true, class_body = true },
       ruby = { body_statement = true, block_body = true, ["then"] = true, ["else"] = true, ["do"] = true },
     }
+    -- Mathematica has no treesitter parser: extend the statement down while brackets are still
+    -- open or the line ends with an operator (`:=`, `+`, `,`, `->`, ...). Strings and (* *)
+    -- comments are skipped.
+    local function mma_statement_end(row, last)
+      local depth, in_str, in_cmt = 0, false, 0
+      local e = row
+      while true do
+        local line = vim.fn.getline(e)
+        local i = 1
+        while i <= #line do
+          local c, two = line:sub(i, i), line:sub(i, i + 1)
+          if in_cmt > 0 then
+            if two == "*)" then in_cmt, i = in_cmt - 1, i + 1 elseif two == "(*" then in_cmt, i = in_cmt + 1, i + 1 end
+          elseif in_str then
+            if c == "\\" then i = i + 1 elseif c == '"' then in_str = false end
+          elseif two == "(*" then
+            in_cmt, i = 1, i + 1
+          elseif c == '"' then
+            in_str = true
+          elseif c:match "[%[{(]" then
+            depth = depth + 1
+          elseif c:match "[%]})]" then
+            depth = depth - 1
+          end
+          i = i + 1
+        end
+        local code = line:gsub("%(%*.-%*%)", ""):gsub("%s+$", "")
+        local open = depth > 0 or in_str or in_cmt > 0 or code:match "[-=+*/,^&|<>@:~]$"
+        if not open or e >= last then return e end
+        e = e + 1
+      end
+    end
+
     local function send_statement(move)
       local row = vim.fn.line "."
       local last = vim.api.nvim_buf_line_count(0)
       while row < last and blank(row) do
         row = row + 1
+      end
+      if vim.bo.filetype == "mma" then
+        local e = mma_statement_end(row, last)
+        send(lines(row, e))
+        if move then goto_next_nonblank(e + 1) end
+        return
       end
       local s, e = row, row
       local ok, parser = pcall(vim.treesitter.get_parser, 0)

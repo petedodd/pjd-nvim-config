@@ -33,7 +33,9 @@ installed if missing), Ubuntu/Debian/Mint (apt) or Arch/CachyOS (pacman), lists 
 before each missing item (core tools default to yes, the rest to no). `--check` only reports, `--dry-run` prints the
 commands without running them, `--yes` installs everything. Where apt's Neovim or Node is too old (e.g. Mint 21) it uses
 the official Neovim build in `~/.local/opt/nvim` and Node via `fnm`. It also offers the R packages of note 3 and, for TeX,
-a choice between the full and a small install. Stata and MATLAB are only reported: they are licensed and installed by hand.
+a choice between the full and a small install. Quarto (not in apt or the Arch repos) comes from its GitHub release: the `.deb` on
+Ubuntu/Mint, the tarball in `~/.local/opt/quarto` on Arch. Stata, MATLAB and Mathematica are only reported: they are licensed
+and installed by hand.
 
 | Tool | Needed for | macOS (Homebrew) | Ubuntu/Debian (`apt install`) | Arch/CachyOS (`pacman -S`) |
 |---|---|---|---|---|
@@ -54,6 +56,8 @@ a choice between the full and a small install. Stata and MATLAB are only reporte
 | pandoc | Markdown export, Org export | `brew install pandoc` | `pandoc` | `pandoc` |
 | gnuplot, Octave | REPL keys (optional) | `brew install gnuplot octave` | `gnuplot octave` | `gnuplot octave` |
 | Ruby (`irb`), Lua | REPL keys (optional; Node is above). Without Lua, Neovim's own LuaJIT is used | `brew install ruby lua` | `ruby lua5.4` | `ruby lua` |
+| Quarto CLI | rendering `.qmd` | `brew install --cask quarto` | `.deb` from github.com/quarto-dev/quarto-cli/releases | release tarball (install script) |
+| Mathematica / Wolfram Engine | Wolfram LSP and REPL (optional, licensed) | by hand, wolfram.com | by hand | by hand |
 
 1. **Nerd Font:** macOS `brew install --cask font-jetbrains-mono-nerd-font`; Ubuntu: download a font from
    nerdfonts.com and unzip it into `~/.local/share/fonts`, then `fc-cache -f`; Arch `pacman -S ttf-jetbrains-mono-nerd`. Then select it in the terminal.
@@ -513,7 +517,7 @@ falls back to the system `ipython3` (Debian/Ubuntu `python3-ipython`), then to p
 | `<Leader>lf` | Format with ruff (also on save) |
 | `<Leader>la` | Code action (ruff fixes, organise imports, add type-ignore …) |
 
-## Sending code to a console — same keys in R, Python, Julia, MATLAB, Stata, gnuplot, Lua, Ruby, JavaScript
+## Sending code to a console — same keys in R, Python, Julia, MATLAB, Stata, gnuplot, Lua, Ruby, JavaScript, Mathematica
 
 R uses R.nvim; the others use iron.nvim with the keys mapped to match (`lua/plugins/repl.lua`).
 The console opens in a vertical split on the right. A **chunk/cell** is an Rmd/Quarto/Rnw chunk in R,
@@ -551,7 +555,7 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
 
 *Ctrl+Enter and Ctrl+Shift+Enter need Ghostty's defaults on those keys (`toggle_fullscreen`, `toggle_split_zoom`) removed: `keybind = ctrl+enter=unbind` and `keybind = ctrl+shift+enter=unbind` in `~/.config/ghostty/config.ghostty` (outside this repo; reload with `Ctrl+Shift+,`).*
 
-**MATLAB, Stata, gnuplot, Lua, Ruby, JavaScript** use the same keys as the Py / Jl column, with these differences:
+**MATLAB, Stata, gnuplot, Lua, Ruby, JavaScript, Mathematica** use the same keys as the Py / Jl column, with these differences:
 
 - **MATLAB** (`.m`): runs `matlab -nodesktop -nosplash`, or Octave if `matlab` is not on `PATH`. Cells are `%%` blocks.
   `,rh` `help x`, `,rp` `disp(x)`, `,rn` `fieldnames(x)`, `,rt` `class(x)`, `,rs` `summary(x)`, `,rl` `whos`.
@@ -573,6 +577,11 @@ and a block between `# %%` lines in Python/Julia (the Spyder / VS Code / Jupytex
   multi-line call runs as one piece. Cells are `// %%` blocks. `,rp` `console.dir(x)` (all levels), `,rn`
   `Object.keys(x)`, `,rt` `typeof x`, `,rs` `console.table(x)`, `,rl` `Object.keys(globalThis)` (does not list
   `let`/`const`). No `,rh`. Node has no `print`: use `console.log`.
+- **Mathematica** (`.wl`, `.wls`, `.nb`, and `.m` after `:MFiletype mma`): runs the `wolfram` text console. There is no
+  treesitter parser, so Ctrl+Enter finds the end of an expression by counting brackets and following lines that end in an
+  operator (`:=`, `,`, `->`, ...): a `Module[...]` over several lines goes as one. Cells are `(* %% *)` blocks. `,rh` `?x`,
+  `,rp` `Print[x]`, `,rn` `Keys[x]`, `,rt` `Head[x]`, `,rs` `Dimensions[x]`, `,rl` `Names["Global`*"]`. `,fc` does
+  nothing. Graphics do not display in the text console: `Export` them to a file.
 
 R-only extras (object browser `,ro`, `,rv` View, `,rg` plot, …) are listed under **R** below.
 While a debug session is running, iron sends to the DAP REPL instead of the console.
@@ -1018,7 +1027,8 @@ In the agenda: `f` / `b` next / previous week, `.` today, `t` change TODO, `Ente
 | `.lisp`, `.el` | Treesitter highlighting via the `commonlisp` parser (Emacs Lisp files open as filetype `lisp`, as do `.spacemacs`, `.emacs` and any file whose first line has `-*- mode: emacs-lisp -*-`; see `lua/plugins/filetypes.lua`). Other languages: treesitter auto-installs a parser the first time you open a new filetype |
 | `.js`, `.ts`, `.tsx`, `.json`, `.html`, `.css`, `.rb` | Treesitter highlighting, indentation and text objects (`af`/`if` function, `ac`/`ic` class, ...), plus the REPL keys above for `.js` and `.rb`; parsers are preinstalled (`lua/plugins/treesitter.lua`) so this works offline. No language server: if you start doing real work in one, `:LspInstall` offers `ts_ls` (JS/TS) or `ruby_lsp` (Ruby), or import `astrocommunity.pack.typescript` / `pack.ruby` in `lua/community.lua` |
 | `.stan` | Syntax highlighting via `stan-vim` + `stan_ls` language server (`lua/plugins/stan.lua`, installed by Mason): errors and warnings from the bundled stanc3 compiler as you type, completion, hover (`K`), rename (`<Leader>lr`). Format on save is off for Stan; `<Leader>lf` formats with stanc's auto-formatter. The diagnostics come from the server's own stanc3, not your CmdStan install |
-| `.m` | MATLAB: treesitter highlighting + REPL keys above. No LSP: `:LspInstall matlab_ls` would add one, but it needs a local MATLAB install |
+| `.m` | MATLAB: treesitter highlighting + REPL keys above. No LSP: `:LspInstall matlab_ls` would add one, but it needs a local MATLAB install. A `.m` file whose first comment is `(* ... *)` opens as Mathematica instead (and one using `#` comments as Octave). **`:MFiletype mma`** / **`:MFiletype matlab`** switches the current buffer and sets the default for `.m` files for the rest of the session; `:MFiletype auto` goes back to guessing, `:MFiletype` alone shows the setting. Permanently: `M_FILETYPE` in `lua/plugins/mathematica.lua`. One file: a modeline such as `(* vim: set ft=mma: *)` |
+| `.wl`, `.wls`, `.nb` | Mathematica (`lua/plugins/mathematica.lua`): Vim's `mma` syntax highlighting + REPL keys above + Wolfram's own language server (the LSPServer paclet shipped with Mathematica 13+, run by `WolframKernel`): problems underlined as you type, `K` docs, completion, `gd`, `<Leader>lf` formats (not on save). The server uses a kernel licence while a Mathematica file is open; it starts in about 3 s. "Suspicious use of session symbol" warnings (one per `Print`, `Plot`, ...) are hidden |
 | `.do`, `.ado` | Stata: Vim's built-in `stata` syntax highlighting (there is no treesitter parser) + REPL keys above |
 | `.gp`, `.gpi`, `.gnuplot` | gnuplot: treesitter highlighting + REPL keys above. `.gp` is mapped to gnuplot in `lua/plugins/filetypes.lua` (Neovim's default is PARI/GP) |
 | `.jl` | `julials` LSP (`lua/plugins/julia.lua`) + REPL keys above + `\alpha<Tab>` inserts the Greek letter (LaTeX-symbol completion). First start indexes for a minute or two. Update the server with `julia --project=~/.julia/environments/nvim-lspconfig -e 'using Pkg; Pkg.update()'` |

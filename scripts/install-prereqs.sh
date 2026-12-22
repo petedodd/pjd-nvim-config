@@ -141,8 +141,8 @@ ensure_local_bin() {
 # Each item has: a label, a "needed for" note, a check (0 = installed) and an installer.
 
 CORE="neovim build node python search font"
-EXTRA="lazygit ipython r rpkgs julia rust cmake fortran tex pdf pandoc gnuplot octave ruby lua"
-MANUAL="stata matlab"
+EXTRA="lazygit ipython r rpkgs quarto julia rust cmake fortran tex pdf pandoc gnuplot octave ruby lua"
+MANUAL="stata matlab mathematica"
 
 label() {
   case "$1" in
@@ -156,6 +156,7 @@ label() {
     ipython) echo "IPython|nicer Python REPL (%whos, magics)" ;;
     r) echo "R|R.nvim, R language server" ;;
     rpkgs) echo "R packages languageserver, lintr, styler|R LSP, linting, formatting" ;;
+    quarto) echo "Quarto CLI|render .qmd documents" ;;
     julia) echo "Julia (juliaup)|Julia LSP and REPL" ;;
     rust) echo "Rust (rustup, cargo)|Rust pack" ;;
     cmake) echo "CMake|CMake pack" ;;
@@ -169,6 +170,7 @@ label() {
     lua) echo "Lua|Lua REPL (else Neovim's own LuaJIT is used)" ;;
     stata) echo "Stata|Stata REPL" ;;
     matlab) echo "MATLAB|MATLAB REPL" ;;
+    mathematica) echo "Mathematica / Wolfram Engine|Wolfram LSP and REPL" ;;
   esac
 }
 
@@ -191,6 +193,7 @@ check() {
     ipython) have ipython || have ipython3 ;;
     r) have R ;;
     rpkgs) have Rscript && Rscript -e 'for (p in c("languageserver","lintr","styler")) if (!requireNamespace(p, quietly=TRUE)) quit(status=1)' >/dev/null 2>&1 ;;
+    quarto) have quarto ;;
     julia) have julia || have juliaup || [ -x "$HOME/.juliaup/bin/julia" ] ;;
     rust) have cargo || [ -x "$HOME/.cargo/bin/cargo" ] ;;
     cmake) have cmake ;;
@@ -204,6 +207,7 @@ check() {
     lua) have lua || have lua5.4 || have luajit || have lua5.3 || have lua5.1 ;;
     stata) have stata-mp || have stata-se || have stata ;;
     matlab) have matlab ;;
+    mathematica) have WolframKernel || have wolfram || have math ;;
   esac
 }
 
@@ -228,6 +232,25 @@ install_fnm_node() {
   run_sh "curl -fsSL https://fnm.vercel.app/install | bash"
   run_sh "export PATH=\"\$HOME/.local/share/fnm:\$PATH\"; eval \"\$(fnm env)\"; fnm install --lts && fnm default lts-latest"
   warn "Open a new shell (fnm added itself to your shell config) so node is on PATH."
+}
+
+# Quarto is not in apt or the official Arch repos: use the .deb, or the release tarball in ~/.local/opt
+install_quarto_linux() {
+  local a
+  case "$ARCH" in
+    x86_64) a=amd64 ;;
+    aarch64 | arm64) a=arm64 ;;
+    *) warn "No Quarto build for $ARCH."; return 1 ;;
+  esac
+  local tag='$(curl -fsSL https://api.github.com/repos/quarto-dev/quarto-cli/releases/latest | sed -n "s/.*\"tag_name\": *\"v\([^\"]*\)\".*/\1/p")'
+  if [ "$OS" = apt ]; then
+    run_sh "v=$tag && tmp=\$(mktemp -d) && curl -fL -o \"\$tmp/quarto.deb\" https://github.com/quarto-dev/quarto-cli/releases/download/v\$v/quarto-\$v-linux-$a.deb && $SUDO apt-get install -y \"\$tmp/quarto.deb\"; rm -rf \"\$tmp\""
+  else
+    run mkdir -p "$HOME/.local/opt"
+    run_sh "v=$tag && rm -rf '$HOME/.local/opt/quarto' && mkdir -p '$HOME/.local/opt/quarto' && curl -fL https://github.com/quarto-dev/quarto-cli/releases/download/v\$v/quarto-\$v-linux-$a.tar.gz | tar -xz --strip-components=1 -C '$HOME/.local/opt/quarto'"
+    ensure_local_bin
+    run ln -sf "$HOME/.local/opt/quarto/bin/quarto" "$HOME/.local/bin/quarto"
+  fi
 }
 
 install_juliaup_script() { run_sh "curl -fsSL https://install.julialang.org | sh -s -- --yes"; }
@@ -287,6 +310,9 @@ install() {
       have Rscript || { warn "Install R first."; return 1; }
       run Rscript -e 'lib <- Sys.getenv("R_LIBS_USER"); dir.create(lib, recursive = TRUE, showWarnings = FALSE); .libPaths(c(lib, .libPaths())); install.packages(c("languageserver", "lintr", "styler"), lib = lib, repos = "https://cloud.r-project.org")' ;;
 
+    quarto:mac) cask quarto ;;
+    quarto:*) install_quarto_linux ;;
+
     julia:mac) pkg juliaup ;;
     julia:apt) install_juliaup_script ;;
     julia:arch) if [ -n "$AUR" ]; then run "$AUR" -S --needed --noconfirm juliaup; else install_juliaup_script; fi ;;
@@ -328,6 +354,8 @@ manual_note() {
                "(e.g. /usr/local/stata19) so stata-mp, stata-se or stata is found." ;;
     matlab) say "    MATLAB is licensed: install it by hand from mathworks.com and make sure \`matlab\` is on PATH." \
                 "Until then .m files use Octave (above) if it is installed." ;;
+    mathematica) say "    Mathematica is licensed: install it by hand from wolfram.com (or the free Wolfram Engine for" \
+                     "developers, wolfram.com/engine) so WolframKernel and wolfram are on PATH." ;;
   esac
 }
 
