@@ -30,7 +30,29 @@ return {
         end
         cmd = "lazygit -p " .. vim.fn.shellescape(root)
       end
-      astro.toggle_term_cmd { cmd = cmd, direction = "float" }
+      -- Close the float on a clean quit only: if lazygit fails, leave its error on screen
+      -- (with toggleterm's default close_on_exit the float flashes and the error is lost).
+      astro.toggle_term_cmd {
+        cmd = cmd,
+        direction = "float",
+        close_on_exit = false,
+        on_exit = function(term, _, code)
+          vim.schedule(function()
+            if code == 0 then
+              term:shutdown()
+            else
+              vim.notify(
+                ("lazygit exited with code %d: its output is left in the window (q to close)."):format(code),
+                vim.log.levels.ERROR,
+                { title = "lazygit" }
+              )
+              if vim.api.nvim_buf_is_valid(term.bufnr) then
+                vim.keymap.set("n", "q", function() term:shutdown() end, { buffer = term.bufnr, nowait = true })
+              end
+            end
+          end)
+        end,
+      }
     end
     local maps = opts.mappings
     maps.n["<Leader>gg"] = { lazygit, desc = "lazygit (repo of this file)" }
