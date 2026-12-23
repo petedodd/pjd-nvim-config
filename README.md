@@ -12,7 +12,7 @@ My main motivation for changing from Emacs was wanting a faster, terminal-friend
 with modern tooling and fixes to a number of things that were glitchy for me.
 This configuration was developed using Claude code.
 
-**NOTE:** This is for AstroNvim v5+
+**NOTE:** This is for AstroNvim v6 (Neovim 0.11+)
 
 ## 🛠️ Installation
 

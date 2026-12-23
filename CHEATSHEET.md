@@ -43,6 +43,7 @@ up the Ghostty config before the first change; `--check` shows which are already
 |---|---|---|---|---|
 | Neovim (recent) | everything | `brew install neovim` | `sudo snap install nvim --classic` | `neovim` |
 | git, curl, unzip, C compiler, make | lazy.nvim, Mason, Treesitter parsers | `xcode-select --install` | `git curl unzip build-essential` | `git curl unzip base-devel` |
+| tree-sitter CLI (0.26.1+) | **core**: building Treesitter parsers | `brew install tree-sitter-cli` | Mason installs it (24.04+); older: `cargo install --locked tree-sitter-cli` | `tree-sitter-cli` |
 | Node.js + npm | **core**: Copilot, stan-language-server and other npm-based Mason packages | `brew install node` | `nodejs npm` | `nodejs npm` |
 | Python 3 (with venv, pip) | **core**: Mason's Python tools, debugpy, Python REPL | `brew install python` | `python3 python3-venv python3-pip` | `python python-pip` |
 | ripgrep, fd | `<Leader>fw`, `<Leader>ff` | `brew install ripgrep fd` | `ripgrep fd-find` | `ripgrep fd` |

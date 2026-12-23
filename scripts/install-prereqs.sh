@@ -20,6 +20,7 @@ set -u
 
 NVIM_MIN=0.11
 NODE_MIN=20
+TS_MIN=0.26.1
 
 CHECK=0 YES=0 DRY=0 OS=""
 while [ $# -gt 0 ]; do
@@ -143,7 +144,7 @@ ensure_local_bin() {
 # ---------------------------------------------------------------------------- items
 # Each item has: a label, a "needed for" note, a check (0 = installed) and an installer.
 
-CORE="neovim build node python search font"
+CORE="neovim build treesitter node python search font"
 EXTRA="lazygit ipython r rpkgs quarto julia rust cmake fortran tex pdf pandoc gnuplot octave ruby lua sbcl emacs"
 MANUAL="stata matlab mathematica"
 
@@ -151,6 +152,7 @@ label() {
   case "$1" in
     neovim) echo "Neovim >= $NVIM_MIN|everything" ;;
     build) echo "git, curl, unzip, C compiler, make|lazy.nvim, Mason, Treesitter parsers" ;;
+    treesitter) echo "tree-sitter CLI >= $TS_MIN|building Treesitter parsers" ;;
     node) echo "Node.js >= $NODE_MIN + npm|Copilot, npm-based Mason packages" ;;
     python) echo "Python 3 with venv and pip|Mason's Python tools, debugpy, Python REPL" ;;
     search) echo "ripgrep, fd|<Leader>fw, <Leader>ff" ;;
@@ -185,6 +187,13 @@ check() {
     build)
       if [ "$OS" = mac ]; then xcode-select -p >/dev/null 2>&1; return; fi
       have git && have curl && have unzip && have make && { have cc || have gcc || have clang; } ;;
+    treesitter)
+      # run it: Mason's build is on disk but does not start where glibc is too old
+      local ts
+      for ts in tree-sitter "$HOME/.cargo/bin/tree-sitter" "$HOME/.local/share/nvim/mason/bin/tree-sitter"; do
+        ver_ge "$("$ts" --version 2>/dev/null | awk '{print $2}')" "$TS_MIN" && return 0
+      done
+      return 1 ;;
     node) have node && have npm && ver_ge "$(node --version | sed 's/^v//')" "$NODE_MIN" ;;
     python) have python3 && python3 -c 'import venv, ensurepip' 2>/dev/null && python3 -m pip --version >/dev/null 2>&1 ;;
     search) have rg && { have fd || have fdfind; } ;;
@@ -278,6 +287,20 @@ install() {
       return 1 ;;
     build:apt) pkg git curl unzip build-essential ;;
     build:arch) pkg git curl unzip base-devel ;;
+
+    treesitter:mac) pkg tree-sitter-cli ;;
+    treesitter:arch) pkg tree-sitter-cli ;;
+    treesitter:apt)
+      # apt's version is too old. Mason's build needs glibc 2.39 (Ubuntu 24.04 / Mint 22); otherwise compile it.
+      if ver_ge "$(getconf GNU_LIBC_VERSION | awk '{print $2}')" 2.39; then
+        say "Nothing to do: Neovim installs it with Mason on first start."
+      elif have cargo || [ -x "$HOME/.cargo/bin/cargo" ]; then
+        run_sh "PATH=\"\$HOME/.cargo/bin:\$PATH\" cargo install --locked tree-sitter-cli"
+        warn "Make sure ~/.cargo/bin is on your PATH."
+      else
+        warn "This system's glibc is too old for Mason's tree-sitter: install Rust (below), then run this script again."
+        return 1
+      fi ;;
 
     node:mac) pkg node ;;
     node:arch) pkg nodejs npm ;;

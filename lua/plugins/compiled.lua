@@ -41,10 +41,9 @@ return {
     end,
   },
   {
-    "nvim-treesitter/nvim-treesitter",
-    opts = function(_, opts)
-      opts.ensure_installed = require("astrocore").list_insert_unique(opts.ensure_installed, { "fortran", "make" })
-    end,
+    "AstroNvim/astrocore",
+    ---@type AstroCoreOpts
+    opts = { treesitter = { ensure_installed = { "fortran", "make" } } },
   },
   {
     "nvimtools/none-ls.nvim",
