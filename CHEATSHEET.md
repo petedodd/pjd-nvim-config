@@ -22,7 +22,7 @@ See also [AstroNvim shortcut list](https://docs.astronvim.com/mappings/)
 
 # Prerequisites (new machine)
 
-Install with `git clone git@github.com:petedodd/pjd-nvim-config.git ~/.config/nvim`, then start `nvim`: lazy.nvim
+Install with `git clone https://github.com/petedodd/pjd-nvim-config.git ~/.config/nvim`, then start `nvim`: lazy.nvim
 installs the plugins and Mason installs the language servers, formatters and debuggers (lua-ls,
 r-languageserver, basedpyright, ruff, debugpy, clangd, fortls, rust-analyzer, ...). Mason and Treesitter
 need the **core** tools below on the system first; the rest are only needed for the features they serve.

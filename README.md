@@ -12,11 +12,7 @@ My main motivation for changing from Emacs was wanting a faster, terminal-friend
 with modern tooling and fixes to a number of things that were glitchy for me.
 This configuration was developed using Claude code.
 
-# AstroNvim Template
-
 **NOTE:** This is for AstroNvim v5+
-
-A template for getting started with [AstroNvim](https://github.com/AstroNvim/AstroNvim)
 
 ## 🛠️ Installation
 
@@ -29,16 +25,10 @@ mv ~/.local/state/nvim ~/.local/state/nvim.bak
 mv ~/.cache/nvim ~/.cache/nvim.bak
 ```
 
-#### Create a new user repository from this template
-
-Press the "Use this template" button above to create a new repository to store your user configuration.
-
-You can also just clone this repository directly if you do not want to track your user configuration in GitHub.
-
 #### Clone the repository
 
 ```shell
-git clone git@github.com:petedodd/pjd-nvim-config.git ~/.config/nvim
+git clone https://github.com/petedodd/pjd-nvim-config.git ~/.config/nvim
 ```
 
 #### Install the system tools
@@ -56,3 +46,8 @@ offers, one at a time, the Ghostty config changes that free keys this config use
 ```shell
 nvim
 ```
+
+## License
+
+[GPL-3.0](LICENSE). Started from the [AstroNvim template](https://github.com/AstroNvim/template).
+The license here covers my own additions; AstroNvim and the plugins are under their own licenses.
