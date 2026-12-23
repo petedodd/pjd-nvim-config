@@ -4,8 +4,33 @@
 
 ---@type LazySpec
 return {
-  "folke/snacks.nvim",
-  opts = {
-    image = { doc = { enabled = true } },
+  {
+    "folke/snacks.nvim",
+    opts = {
+      image = { doc = { enabled = true } },
+      -- Home screen (<Leader>h) banner
+      dashboard = {
+        preset = {
+          header = table.concat({
+            "██████       ██ ██████ ",
+            "██   ██      ██ ██   ██",
+            "██████       ██ ██   ██",
+            "██      ██   ██ ██   ██",
+            "██       █████  ██████ ",
+            "",
+            "███    ██ ██    ██ ██ ███    ███",
+            "████   ██ ██    ██ ██ ████  ████",
+            "██ ██  ██ ██    ██ ██ ██ ████ ██",
+            "██  ██ ██  ██  ██  ██ ██  ██  ██",
+            "██   ████   ████   ██ ██      ██",
+          }, "\n"),
+        },
+      },
+    },
+  },
+  {
+    "AstroNvim/astroui",
+    ---@type AstroUIOpts
+    opts = { highlights = { init = { SnacksDashboardHeader = { fg = "#ffd75f", bold = true } } } }, -- yellow banner
   },
 }
