@@ -1,3 +1,16 @@
+# What? Why?
+
+This is a personal config on top of AstroNvim.
+
+Key goals are to provide a consistent REPL interaction across a number of languages,
+and a reproducible set-up that works across common Linux flavours and Mac OSX.
+
+I am moving to neovim from 20+ years using Emacs, which reflects in some of my choices.
+I am a mathematical modeller professionally, which is the other big driver of what I have included.
+My main motivation for changing from Emacs was wanting a faster, terminal-friendly experience,
+with modern tooling and a number of things that were glitchy for me fixed.
+This configuration was develope using Claude code.
+
 # AstroNvim Template
 
 **NOTE:** This is for AstroNvim v5+
