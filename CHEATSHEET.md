@@ -521,6 +521,30 @@ account that has Copilot access. Check with `:Copilot status`. No Node.js needed
 | `:Copilot suggestion toggle_auto_trigger` | Stop / start automatic suggestions in this buffer |
 | `:Copilot panel` | Open a split listing several alternative completions (`<CR>` accepts one) |
 
+# Claude Code (in nvim)
+
+`coder/claudecode.nvim` via AstroCommunity (`lua/community.lua`, `lua/plugins/claudecode.lua`) runs the normal `claude` CLI in a split and
+tells it which file and selection you are on, so "explain this" works. Needs the `claude` command installed.
+
+| Key | Action |
+|---|---|
+| `<Leader>Ac` | Open / hide Claude (hiding keeps the session running) |
+| `<Leader>Af` | Focus Claude |
+| `<Leader>Ar` / `<Leader>AC` | Resume a past session (pick from list) / continue the last one |
+| `<Leader>Am` | Choose model, then open Claude |
+| `<Leader>Ab` | Add the current file to the prompt |
+| `<Leader>As` (visual) | Send the selection |
+| `<Leader>Aa` or `:w` (in a diff) | Accept Claude's proposed edit (you can change it first) |
+| `<Leader>Ad` or `:q` (in a diff) | Reject it |
+| `<C-h>` (in Claude) | Back to the window on the left; `<C-l>` returns |
+
+`<Esc>` goes to Claude itself; `<C-\><C-n>` leaves terminal mode, e.g. to scroll (then `i` to type again).
+Diffs only appear when Claude asks before editing: in auto / accept-edits mode it writes files directly
+(`<S-Tab>` in Claude cycles modes). Quitting nvim ends the Claude session; `<Leader>AC` picks it up again.
+
+**Claude in a separate terminal:** run `:ClaudeCodeStart` in nvim, then type `/ide` in a Claude session started
+from the same folder. Selection and diffs are then shared with that session.
+
 # Python
 
 Stack: `basedpyright` (types, completion), `ruff` (lint + format + import sort, on save), `debugpy` +

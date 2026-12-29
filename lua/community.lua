@@ -32,6 +32,9 @@ return {
   -- GitHub Copilot: inline ghost-text suggestions (copilot.lua), keys wired into blink.cmp
   { import = "astrocommunity.completion.copilot-lua-cmp" },
 
+  -- Claude Code (needs the `claude` CLI): runs it in a split, shares file/selection, shows edits as diffs (<Leader>A...)
+  { import = "astrocommunity.ai.claudecode-nvim" },
+
   -- LaTeX: VimTeX (compile, view, motions, text objects, cs/ds/ts surround commands) + which-key labels;
   -- disables treesitter highlighting for latex so VimTeX's syntax (and its math-zone detection) is used.
   -- Local config (viewer, auto-fill, snippets, math preview) lives in lua/plugins/latex.lua.
