@@ -383,6 +383,20 @@ Inside the undo tree panel:
 | `:UndotreeClearHistory` | Wipe the buffer's undo history (`:w` to make it permanent) |
 | `:UndotreeRename new.txt` | Rename the file, keeping its undo history |
 
+## Pomodoro timer
+
+| Key / command | Action |
+|---|---|
+| `<Leader>Ps` | Start a full session: 4 x 25 min work, 5 min breaks between, 15 min break at the end |
+| `<Leader>Pw` / `<Leader>Pb` | Single 25 min work / 5 min break timer |
+| `<Leader>Pp` | Pause / resume |
+| `<Leader>Px` | Stop the latest timer (also ends the session) |
+| `:TimerStart 40m Writing` | Timer of any length, with an optional name (`90s`, `1h30m`, ...) |
+
+While a timer runs, the statusline (right side) shows the countdown, e.g. `Work 24:59`. When it ends you get a
+message in nvim and a desktop notification. In a session the next step starts by itself. Timers belong to the
+nvim they were started in: quitting it ends them. (`epwalsh/pomo.nvim`, config: `lua/plugins/pomo.lua`.)
+
 ## Capitalisation
 
 | Key | Action |
