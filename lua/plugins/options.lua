@@ -25,6 +25,20 @@ return {
           diffopt = (vim.o.diffopt:gsub(",?linematch:%d+", "")) .. ",algorithm:histogram,linematch:60",
         },
       },
+      mappings = {
+        n = {
+          -- Plain :w fails on an unnamed buffer (e.g. from <Leader>n), so there
+          -- pre-fill the command line with ":w " and let the user type a name.
+          ["<Leader>w"] = {
+            function()
+              if vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) == "" then return ":<C-u>w " end
+              return "<Cmd>w<CR>"
+            end,
+            expr = true,
+            desc = "Save (asks for a name if new)",
+          },
+        },
+      },
     },
   },
   {

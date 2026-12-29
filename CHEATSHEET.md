@@ -99,7 +99,7 @@ Symptom of a clash: the key does nothing in Neovim (or Ghostty does something el
 | `<Leader>fo` | Find recently opened files |
 | `<Leader>fb` | Find open buffers |
 | `<Leader>e` | Toggle file explorer |
-| `<Leader>w` | Save file |
+| `<Leader>w` | Save file; in a new unnamed buffer, type a name after `:w ` (`<Tab>` completes paths) |
 | `<Leader>c` | Close buffer |
 | `]b` / `[b` | Next / previous buffer |
 | `<M-1>` .. `<M-9>` | Jump to the 1st .. 9th buffer tab |
@@ -136,7 +136,7 @@ Press `Space` and **wait**: a which-key popup lists every key that can follow (i
 | `<M-r>` (Option+r) | Jump to the console (R / Python / Julia / terminal) and back |
 | `<Leader>/` | Toggle comment on line (or selection in visual mode); `gcc` / `gc{motion}` also work |
 | `<C-;>` / `gcA` | Comment at end of line, Emacs-style (also `<C-;>` in insert mode); jumps into an existing trailing comment |
-| `<Leader>n` | New empty file (save with `:w name`) |
+| `<Leader>n` | New empty file (`<Leader>w` asks for a name; `:saveas name` renames later, keeping the old file) |
 | `<Leader>R` | Rename the current file on disk |
 | `<Leader>h` | Home screen (dashboard) |
 | `<Leader>q` / `<Leader>Q` | Close window / quit Neovim (asks about unsaved files) |
