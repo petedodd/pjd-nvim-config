@@ -469,6 +469,23 @@ Search is case-insensitive unless you type a capital (`ignorecase` + `smartcase`
 | `<C-w>x` | Swap with next split |
 | `<Leader>q` / `<C-w>q` | Close (quit) current window |
 
+`<Leader>W` is the window counterpart of the `<Leader>b` buffer menu. It closes windows only: buffers stay
+in the tabline, and terminals/REPLs keep running in the background.
+
+| Key | Action |
+|---|---|
+| `<Leader>Wc` | Close all windows except the current one (same as `<C-w>o`) |
+| `<Leader>Wh` / `Wj` / `Wk` / `Wl` | Close the neighbouring window left / below / above / right |
+| `<Leader>Wd` | Pick a window to close: each shows a big letter, press it (`<Esc>` cancels) |
+| `<Leader>Ws` | Close sidebars, terminals, help and quickfix; keep file windows (and diffs) |
+| `<Leader>Wz` | Toggle zoom: current window full size, then back to the same layout |
+
+**Zoom** opens the current buffer alone in a temporary tab page, leaving the original layout untouched
+behind it. Press `<Leader>Wz` again to close that tab and return to the window you started from, with every
+split and size as it was. It is the same buffer, so edits carry over, and so does the cursor position. If you
+switched to another file while zoomed, the original window still shows its old file, but the new one is in the
+tabline. Use zoom to focus for a moment; use `<Leader>Wc` to discard the other splits.
+
 ## Line wrapping
 
 Wrap is **on** by default (`lua/plugins/options.lua`), breaking at word boundaries. Toggle with `<Leader>uw`
