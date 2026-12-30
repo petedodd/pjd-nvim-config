@@ -10,6 +10,8 @@ I am moving to neovim from 20+ years using Emacs, which reflects in some of my c
 I am a mathematical modeller professionally, which is the other big driver of what I have included.
 My main motivation for changing from Emacs was wanting a faster, terminal-friendly experience,
 with modern tooling and fixes to a number of things that were glitchy for me.
+In particular, I wanted a consistent REPL experience across a number of scripting languages.
+
 This configuration was developed using Claude code.
 
 **NOTE:** This is for AstroNvim v6 (Neovim 0.11+)
