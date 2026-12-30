@@ -47,6 +47,9 @@ offers, one at a time, the Ghostty config changes that free keys this config use
 nvim
 ```
 
+Plugins install themselves on first start, including the games (see *Games* in `CHEATSHEET.md`). One of these,
+`:Badders`, is my own [badminton game](https://github.com/petedodd/badders); it only needs the Python 3 installed above.
+
 ## License
 
 [GPL-3.0](LICENSE). Started from the [AstroNvim template](https://github.com/AstroNvim/template).

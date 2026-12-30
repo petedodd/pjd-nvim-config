@@ -154,7 +154,7 @@ label() {
     build) echo "git, curl, unzip, C compiler, make|lazy.nvim, Mason, Treesitter parsers" ;;
     treesitter) echo "tree-sitter CLI >= $TS_MIN|building Treesitter parsers" ;;
     node) echo "Node.js >= $NODE_MIN + npm|Copilot, npm-based Mason packages" ;;
-    python) echo "Python 3 with venv and pip|Mason's Python tools, debugpy, Python REPL" ;;
+    python) echo "Python 3 with venv and pip|Mason's Python tools, debugpy, Python REPL, :Badders" ;;
     search) echo "ripgrep, fd|<Leader>fw, <Leader>ff" ;;
     font) echo "A Nerd Font (JetBrainsMono)|icons" ;;
     lazygit) echo "lazygit|<Leader>gg" ;;

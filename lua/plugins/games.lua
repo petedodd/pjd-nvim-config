@@ -18,6 +18,8 @@
 -- kitty graphics protocol (Ghostty supports it; local only, not over SSH). x fires, arrows
 -- move, Alt+Left/Right strafe, Space uses, Esc menu, Ctrl-\ Ctrl-N leaves terminal mode.
 --
+-- Badders: https://github.com/petedodd/badders (badminton, needs Python 3.9+ on $PATH).
+--
 -- No Pong: no Neovim Pong plugin turned up when these were added (2026-11).
 
 ---@type LazySpec
@@ -38,6 +40,10 @@ return {
   {
     "rktjmp/playtime.nvim",
     cmd = "Playtime",
+  },
+  {
+    "petedodd/badders",
+    cmd = "Badders",
   },
   {
     "seandewar/actually-doom.nvim",
