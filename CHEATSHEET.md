@@ -779,6 +779,19 @@ exclusions: list("R/generated.R")
 
 Restart the LSP (`:LspRestart`) after editing `.lintr`.
 
+### odin / odin2 models
+
+odin code looks like R, but some R style advice breaks it (odin has no `{ }`, `seq_len()` or `seq_along()`).
+Files containing odin code are detected automatically, by path (`inst/odin/*.R`) or by content: `deriv(x) <-`,
+`initial(x) <-`, `update(x) <-`, `<- user(...)`, `<- parameter(...)`. In those files:
+
+- `styler` (on save, on `Esc`, `,Ls`, `<Leader>lf`) only fixes spacing, indentation and line breaks. It never
+  rewrites code, so it won't add `{ }` or change `=` to `<-`.
+- `brace_linter` and `seq_linter` are hidden, including in `,Lf` / `,Lp`. Other lints still show.
+
+A script with a model inside `odin::odin({ ... })` is treated as odin throughout. Code: `lua/r_odin.lua`,
+`scripts/r_ls.R`.
+
 ## Comments (R)
 
 Neovim's native commenting (not a plugin — `Comment.nvim` is disabled on Neovim 0.11+). R has no
