@@ -486,6 +486,25 @@ split and size as it was. It is the same buffer, so edits carry over, and so doe
 switched to another file while zoomed, the original window still shows its old file, but the new one is in the
 tabline. Use zoom to focus for a moment; use `<Leader>Wc` to discard the other splits.
 
+## Tab pages (workspaces)
+
+The numbers at the right of the tabline are **tab pages**: whole-screen layouts, each with its own splits,
+like virtual desktops. They show only when there are two or more. The file names on the left are buffers,
+listed separately for each tab page. Neogit opens in its own tab page, so your file layout waits behind it.
+
+| Key | Action |
+|---|---|
+| `<Leader><Tab>` | Open the current file in a new tab page (`:tab split`), leaving the old layout alone |
+| `]t` / `[t` (or `gt` / `gT`) | Next / previous tab page |
+| `1gt`, `2gt`, ... | Jump to the tab page with that number |
+| `g<Tab>` | Toggle to the last-used tab page (e.g. between Neogit and code) |
+| `<C-w>T` | Move the current split out into its own tab page |
+| `<C-w>gf` | Open the file path under the cursor in a new tab page |
+| `:tabedit file` / `:tabnew` | New tab page with a file / an empty buffer |
+| `:tabclose` | Close the current tab page; its files stay open as buffers |
+
+`]b` / `[b` and `<M-1>` .. `<M-9>` switch files *within* the current tab page, not between tab pages.
+
 ## Line wrapping
 
 Wrap is **on** by default (`lua/plugins/options.lua`), breaking at word boundaries. Toggle with `<Leader>uw`

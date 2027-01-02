@@ -96,5 +96,6 @@ return {
     n["<Leader>Wd"] = { pick_and_close, desc = "Pick a window to close" }
     n["<Leader>Ws"] = { close_sidebars, desc = "Close sidebars, terminals, quickfix" }
     n["<Leader>Wz"] = { toggle_zoom, desc = "Toggle zoom" }
+    n["<Leader><Tab>"] = { "<Cmd>tab split<CR>", desc = "Open current file in new tab page" }
   end,
 }
