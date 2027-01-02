@@ -222,6 +222,8 @@ return {
                   20,
                   20,
                   vim.schedule_wrap(function()
+                    -- several ticks can queue up while nvim is busy; only the first may finish
+                    if timer:is_closing() then return end
                     tries = tries + 1
                     if (vim.g.R_Nvim_status or 0) < 6 and tries < 250 then return end
                     timer:stop()
