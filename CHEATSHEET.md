@@ -501,7 +501,7 @@ listed separately for each tab page. Neogit opens in its own tab page, so your f
 | `<C-w>T` | Move the current split out into its own tab page |
 | `<C-w>gf` | Open the file path under the cursor in a new tab page |
 | `:tabedit file` / `:tabnew` | New tab page with a file / an empty buffer |
-| `:tabclose` | Close the current tab page; its files stay open as buffers |
+| `<Leader><S-Tab>` | Close the current tab page (`:tabclose`); its files stay open as buffers |
 
 `]b` / `[b` and `<M-1>` .. `<M-9>` switch files *within* the current tab page, not between tab pages.
 
